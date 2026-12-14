@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseExpense · 月度支出与旅行账本</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js (带加载失败兜底提示) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    boxShadow: {
+                        'bento': '0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px -1px rgba(15, 23, 42, 0.02)',
+                        'bento-hover': '0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.03)',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* 旅行账本列表平滑折叠动画 */
+        .collapsible-panel {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease;
+            opacity: 1;
+        }
+        .collapsible-panel.is-collapsed {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .collapsible-panel > .collapsible-inner {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased selection:bg-emerald-500/20 selection:text-emerald-900 min-h-screen flex flex-col">
+
+    <!-- 顶部全局导航栏 -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- 左侧：品牌 Logo (纯内联 SVG) + 标题 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0" id="brandLogoContainer"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">PulseExpense</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80">逐笔独立币种</span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">月度支出与旅行账本</p>
+                </div>
+            </div>
+
+            <!-- 中间：主视图分段切换器 -->
+            <div class="flex items-center bg-slate-100/95 p-1 rounded-2xl border border-slate-200/70 shadow-inner order-3 md:order-2 w-full md:w-auto justify-center">
+                <button id="tabMonthlyBtn" type="button" onclick="switchMainView('monthly')"
+                    class="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-2xs">
+                    <span id="tabMonthlyIcon" class="text-emerald-600 inline-flex"></span>
+                    <span>月度常规支出</span>
+                </button>
+                <button id="tabTravelBtn" type="button" onclick="switchMainView('travel')"
+                    class="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                    <span id="tabTravelIcon" class="text-indigo-600 inline-flex"></span>
+                    <span>旅行专项账本</span>
+                    <span id="navTripCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700 tabular-nums">2</span>
+                </button>
+            </div>
+
+            <!-- 右侧：折算参考开关 + 导出 CSV + 数据管理 -->
+            <div class="flex items-center gap-2 order-2 md:order-3">
+                <button id="fxToggleBtn" type="button" onclick="toggleFxDrawer()"
+                    aria-expanded="false" aria-controls="fxDrawer"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50/80 border border-indigo-200/70 hover:bg-indigo-100 transition-all" title="展开/收起多币种参考折算设置">
+                    <span id="fxToggleIcon" class="inline-flex"></span>
+                    <span class="hidden sm:inline">折算参考</span>
+                </button>
+
+                <button id="exportCsvBtn" type="button" onclick="exportCurrentCSV()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs" title="导出当前视图原始币种 CSV">
+                    <span id="exportCsvIcon" class="text-emerald-600 inline-flex"></span>
+                    <span class="hidden sm:inline">导出 CSV</span>
+                </button>
+
+                <button id="dataModalBtn" type="button" onclick="openDataModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:text-slate-900 hover:bg-slate-50 transition-all shadow-2xs" title="备份、导入或重置数据">
+                    <span id="dataModalIcon" class="inline-flex"></span>
+                    <span class="hidden lg:inline">数据管理</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 可折叠：多币种折算参考面板 (不影响任何原始条目的币种与数额) -->
+        <div id="fxDrawer" class="hidden border-t border-slate-200/70 bg-slate-50/95">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                        <span id="fxDrawerIcon" class="text-indigo-600 inline-flex"></span>
+                        多币种折算参考：
+                    </span>
+                    <select id="baseCurrencySelect" aria-label="选择折算参考币种"
+                        class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+                        <option value="CAD">CA$ 加元 (CAD)</option>
+                        <option value="CNY">¥ 人民币 (CNY)</option>
+                        <option value="USD">$ 美元 (USD)</option>
+                        <option value="JPY">JP¥ 日元 (JPY)</option>
+                        <option value="EUR">€ 欧元 (EUR)</option>
+                        <option value="GBP">£ 英镑 (GBP)</option>
+                        <option value="HKD">HK$ 港币 (HKD)</option>
+                        <option value="KRW">₩ 韩元 (KRW)</option>
+                    </select>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-600 font-medium">
+                        <input type="checkbox" id="showRefTotalToggle" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span>在统计卡片显示约合折算参考总额</span>
+                    </label>
+                </div>
+
+                <!-- 参考汇率微调 (相对 1 CA$ 的参考汇率) -->
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                    <span class="font-semibold text-slate-600">参考汇率 (1 CA$ ≈):</span>
+                    <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                        <span>¥</span>
+                        <input type="number" step="0.01" data-fx="CNY" class="fx-rate-input w-12 font-mono font-semibold text-slate-800 focus:outline-none">
+                    </label>
+                    <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                        <span>$</span>
+                        <input type="number" step="0.01" data-fx="USD" class="fx-rate-input w-12 font-mono font-semibold text-slate-800 focus:outline-none">
+                    </label>
+                    <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                        <span>JP¥</span>
+                        <input type="number" step="0.1" data-fx="JPY" class="fx-rate-input w-14 font-mono font-semibold text-slate-800 focus:outline-none">
+                    </label>
+                    <label class="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                        <span>€</span>
+                        <input type="number" step="0.01" data-fx="EUR" class="fx-rate-input w-12 font-mono font-semibold text-slate-800 focus:outline-none">
+                    </label>
+                    <button type="button" onclick="resetFxRates()" class="text-indigo-600 hover:underline font-semibold ml-1">重置默认</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- 视图 1：月度常规支出                                                  -->
+        <!-- ===================================================================== -->
+        <div id="monthlyViewSection" class="space-y-6">
+
+            <!-- 月份切换条 + 关联旅行快捷跳转 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 sm:px-6 py-3.5 rounded-[20px] border border-slate-200/80 shadow-bento">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="prevMonthBtn" type="button" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all active:scale-95" title="上个月"></button>
+                    <div class="flex items-center gap-2.5">
+                        <span id="currentMonthLabel" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight tabular-nums">2026年 12月</span>
+                        <button id="jumpTodayBtn" type="button" onclick="jumpToCurrentMonth()" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 transition-colors">
+                            本月
+                        </button>
+                    </div>
+                    <button id="nextMonthBtn" type="button" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all active:scale-95" title="下个月"></button>
+                </div>
+
+                <div id="monthlyLinkedTripBar" class="flex flex-wrap items-center gap-2 text-xs"></div>
+            </div>
+
+            <!-- 第一行：3 张多币种自适应 KPI 卡片 -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- KPI 1：本月总支出 (深邃渐变主卡) -->
+                <div class="relative overflow-hidden rounded-[20px] p-6 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white shadow-bento hover:shadow-bento-hover transition-all flex flex-col justify-between">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-8 -bottom-10 w-32 h-32 rounded-full bg-indigo-500/25 blur-2xl pointer-events-none"></div>
+
+                    <div class="relative flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">本月总支出</p>
+                                <span id="monthlyCurrencyCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-emerald-300 border border-white/10">1 种货币</span>
+                                <span id="monthlyMomBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-slate-200 border border-white/10 tabular-nums">较上月 --</span>
+                            </div>
+                            <div id="kpiMonthlyTotalGroup" class="mt-3 space-y-1"></div>
+                            <p id="kpiMonthlyTotalRef" class="hidden mt-1.5 text-[11px] font-mono text-indigo-300"></p>
+                        </div>
+                        <div id="kpiMonthlyIconBox" class="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 text-emerald-400 flex items-center justify-center shrink-0"></div>
+                    </div>
+
+                    <div class="relative mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                        <span id="kpiMonthlyMixText" class="tabular-nums">固定 0 项 · 日常 0 笔</span>
+                        <span id="kpiMonthlyTotalItems" class="font-medium text-slate-200 tabular-nums">共 0 笔记录</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2：固定支出合计 -->
+                <div class="bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento hover:shadow-bento-hover transition-all flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">固定支出合计</p>
+                            <div id="kpiFixedTotalGroup" class="mt-3 space-y-1"></div>
+                            <p id="kpiFixedTotalRef" class="hidden mt-1.5 text-[11px] font-mono text-slate-400"></p>
+                        </div>
+                        <div id="kpiFixedIconBox" class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"></div>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpiFixedStatusText" class="text-slate-500 font-medium tabular-nums">已付 0 / 待付 0</span>
+                        <span class="font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">支持逐项改币种</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3：日常消费合计 -->
+                <div class="bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento hover:shadow-bento-hover transition-all flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">日常消费合计</p>
+                            <div id="kpiDailyTotalGroup" class="mt-3 space-y-1"></div>
+                            <p id="kpiDailyTotalRef" class="hidden mt-1.5 text-[11px] font-mono text-slate-400"></p>
+                        </div>
+                        <div id="kpiDailyIconBox" class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"></div>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpiDailyCountText" class="text-slate-500 font-medium tabular-nums">共 0 笔消费记录</span>
+                        <span id="kpiDailyTopCatBadge" class="font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">最高: --</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 第二行：固定支出清单 + 日常消费流水 -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 左侧 (5列)：固定支出清单 -->
+                <div class="lg:col-span-5 bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <span id="fixedCardTitleIcon" class="text-indigo-600 inline-flex"></span>
+                                <span>固定支出清单</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">点击数额可同时修改该项金额与币种</p>
+                        </div>
+                        <button id="copyPrevFixedBtn" type="button" onclick="copyPrevMonthFixed()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/60 transition-all active:scale-95">
+                            <span id="copyPrevFixedIcon" class="inline-flex"></span>
+                            <span>复制上月固定项</span>
+                        </button>
+                    </div>
+
+                    <!-- 添加固定支出表单 -->
+                    <form id="addFixedForm" class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80 space-y-2">
+                        <div class="flex gap-2">
+                            <input type="text" id="newFixedName" placeholder="项目名称 (如: 房租/按揭、水电网暖、物业/网络)" required
+                                class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15">
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="newFixedCurrency" aria-label="固定支出币种"
+                                class="w-24 px-2.5 py-2 text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 cursor-pointer"></select>
+                            <input type="number" id="newFixedAmount" placeholder="数额" step="0.01" min="0" required
+                                class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm font-mono font-semibold tabular-nums bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-all flex items-center gap-1 shrink-0 active:scale-95">
+                                <span id="addFixedBtnIcon" class="inline-flex"></span>
+                                <span>添加</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 固定支出列表 -->
+                    <div id="fixedExpenseList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+
+                    <!-- 底部多币种状态小计 -->
+                    <div id="fixedFooterSummary" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums"></div>
+                </div>
+
+                <!-- 右侧 (7列)：日常消费流水 -->
+                <div class="lg:col-span-7 bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <span id="dailyCardTitleIcon" class="text-emerald-600 inline-flex"></span>
+                                <span>日常消费流水</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">每笔消费独立记录币种，支持点击数额内联修改</p>
+                        </div>
+                        <div id="filteredDailyBadges" class="flex flex-wrap items-center gap-1.5"></div>
+                    </div>
+
+                    <!-- 快速记账表单 -->
+                    <form id="addDailyForm" class="bg-gradient-to-br from-slate-50 to-emerald-50/35 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">消费日期</label>
+                                <input type="date" id="dailyDate" required
+                                    class="w-full px-3 py-2 text-xs sm:text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">消费分类</label>
+                                <select id="dailyCategory" required
+                                    class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                                    <option value="餐饮美食">餐饮美食</option>
+                                    <option value="交通出行">交通出行</option>
+                                    <option value="购物消费">购物消费</option>
+                                    <option value="居家日用">居家日用</option>
+                                    <option value="休闲娱乐">休闲娱乐</option>
+                                    <option value="医疗健康">医疗健康</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">币种与金额</label>
+                                <div class="flex rounded-xl border border-slate-200 bg-white overflow-hidden focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/15">
+                                    <select id="dailyCurrency" aria-label="日常消费币种"
+                                        class="px-2 py-2 text-xs font-bold text-slate-800 bg-slate-50 border-r border-slate-200 focus:outline-none cursor-pointer"></select>
+                                    <input type="number" id="dailyAmount" placeholder="0.00" step="0.01" min="0.01" required
+                                        class="w-full min-w-0 px-2.5 py-2 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="dailyNote" placeholder="备注说明 (例如：超市生鲜、国内网购、美区工具订阅...)"
+                                class="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition-all flex items-center justify-center gap-1.5 shrink-0 active:scale-95">
+                                <span id="addDailyBtnIcon" class="inline-flex"></span>
+                                <span>记一笔</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 分类过滤胶囊 + 搜索 -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                        <div id="monthlyCatFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                            <button type="button" data-cat="ALL" class="m-cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all shrink-0">全部</button>
+                            <button type="button" data-cat="餐饮美食" class="m-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">餐饮美食</button>
+                            <button type="button" data-cat="交通出行" class="m-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">交通出行</button>
+                            <button type="button" data-cat="购物消费" class="m-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">购物消费</button>
+                            <button type="button" data-cat="居家日用" class="m-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">居家日用</button>
+                            <button type="button" data-cat="休闲娱乐" class="m-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">休闲娱乐</button>
+                            <button type="button" data-cat="医疗健康" class="m-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">医疗健康</button>
+                        </div>
+
+                        <div class="relative sm:w-44 shrink-0">
+                            <span id="dailySearchIcon" class="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none inline-flex"></span>
+                            <input type="text" id="dailySearchInput" placeholder="搜索备注或币种..."
+                                class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- 消费流水列表 -->
+                    <div id="dailyExpenseList" class="space-y-2.5 max-h-[370px] overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+            <!-- 第三行：月度双可视化图表 -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左侧 (5列)：本月支出结构环形图 -->
+                <div class="lg:col-span-5 bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2 h-5 rounded-full bg-emerald-500 inline-block"></span>
+                                本月支出结构占比
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">按单币种或折算参考查看分类分布</p>
+                        </div>
+                        <select id="monthlyChartCurrencyMode" aria-label="月度图表币种维度"
+                            class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer"></select>
+                    </div>
+                    <div id="monthlyDonutWrapper" class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                        <canvas id="monthlyDoughnutChart"></canvas>
+                        <div id="monthlyDonutCenterOverlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-8">
+                            <span id="monthlyDonutSubLabel" class="text-[11px] font-medium text-slate-400">总支出</span>
+                            <span id="monthlyDonutCenterVal" class="text-base font-mono font-extrabold text-slate-800 mt-0.5 tabular-nums">CA$ 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧 (7列)：近 6 个月支出趋势堆叠柱状图 -->
+                <div class="lg:col-span-7 bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2 h-5 rounded-full bg-indigo-500 inline-block"></span>
+                                近 6 个月支出趋势对比
+                            </h2>
+                            <p id="monthlyTrendSubtitle" class="text-xs text-slate-500 mt-0.5">固定支出与日常消费堆叠走势</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-semibold">
+                            <span class="flex items-center gap-1.5 text-slate-600">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block"></span>固定支出
+                            </span>
+                            <span class="flex items-center gap-1.5 text-slate-600">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>日常消费
+                            </span>
+                        </div>
+                    </div>
+                    <div id="monthlyTrendWrapper" class="relative flex-1 min-h-[260px] w-full">
+                        <canvas id="monthlyTrendBarChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- 视图 2：旅行专项账本                                                  -->
+        <!-- ===================================================================== -->
+        <div id="travelViewSection" class="hidden space-y-6">
+
+            <!-- 可折叠的“我的旅行账本列表”卡片 -->
+            <section id="tripListCard" class="bg-white rounded-[20px] p-4 sm:p-5 border border-slate-200/80 shadow-bento space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-2 h-5 rounded-full bg-indigo-600 inline-block shrink-0"></span>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 shrink-0">我的旅行账本列表</h2>
+                        <span class="text-xs text-slate-400 hidden sm:inline">每次旅行独立核算，与月度常规支出互不干扰</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="openNewTripModal()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition-all active:scale-95">
+                            <span id="newTripBtnIcon" class="inline-flex"></span>
+                            <span>新建旅行</span>
+                        </button>
+
+                        <button id="toggleTripListBtn" type="button" onclick="toggleTripListCollapsed()"
+                            aria-expanded="true" aria-controls="tripListCollapsiblePanel"
+                            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 hover:text-slate-900 transition-all active:scale-95"
+                            title="折叠或展开旅行账本列表">
+                            <span id="toggleTripListLabel">收起</span>
+                            <span id="toggleTripListIcon" class="inline-flex transition-transform duration-200"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 折叠状态精简摘要条 -->
+                <div id="tripListCollapsedSummary"
+                    class="hidden flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-xs">
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span id="collapsedTripCountPill" class="px-2 py-0.5 rounded-full font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60 tabular-nums">
+                            共 0 个账本
+                        </span>
+                        <span id="collapsedActiveTripInfo" class="font-bold text-slate-800 truncate">
+                            当前：无行程
+                        </span>
+                        <span id="collapsedActiveTripTotal" class="font-mono font-bold text-indigo-700 tabular-nums"></span>
+                    </div>
+                    <button type="button" onclick="toggleTripListCollapsed()"
+                        class="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-semibold shrink-0">
+                        <span>展开切换行程</span>
+                        <span id="expandSummaryIcon" class="inline-flex"></span>
+                    </button>
+                </div>
+
+                <!-- 可折叠行程卡片网格 -->
+                <div id="tripListCollapsiblePanel" class="collapsible-panel">
+                    <div class="collapsible-inner pt-0.5">
+                        <div id="tripSelectorList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 当前选中旅行的工作区 -->
+            <div id="activeTripWorkspace" class="space-y-6">
+
+                <!-- 第一行：当前行程 3 张多币种 KPI 卡片 -->
+                <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- 旅行 KPI 1：本次旅行总支出 -->
+                    <div class="relative overflow-hidden rounded-[20px] p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-teal-950 text-white shadow-bento hover:shadow-bento-hover transition-all flex flex-col justify-between">
+                        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-indigo-500/25 blur-2xl pointer-events-none"></div>
+                        <div class="absolute -left-8 -bottom-10 w-32 h-32 rounded-full bg-teal-400/20 blur-2xl pointer-events-none"></div>
+
+                        <div class="relative flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <p id="tripHeroTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-200">本次旅行总支出</p>
+                                    <span id="tripCurrencyCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-teal-300 border border-white/10">多币种</span>
+                                </div>
+                                <div id="kpiTripTotalGroup" class="mt-3 space-y-1"></div>
+                                <p id="kpiTripTotalRef" class="hidden mt-1.5 text-[11px] font-mono text-indigo-300"></p>
+                            </div>
+                            <div id="kpiTripIconBox" class="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 text-teal-300 flex items-center justify-center shrink-0"></div>
+                        </div>
+
+                        <div class="relative mt-5 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                            <span id="kpiTripMetaText" class="tabular-nums truncate">2026-10-08 ~ 2026-10-14</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="kpiTripCountText" class="tabular-nums">共 0 笔消费</span>
+                                <button type="button" onclick="deleteCurrentTrip()" class="text-rose-300 hover:text-rose-200 underline text-[11px]">删除行程</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 旅行 KPI 2：机票交通与住宿 -->
+                    <div class="bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento hover:shadow-bento-hover transition-all flex flex-col justify-between">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">机票交通与住宿</p>
+                                <div id="kpiTripCoreGroup" class="mt-3 space-y-1"></div>
+                                <p id="kpiTripCoreRef" class="hidden mt-1.5 text-[11px] font-mono text-slate-400"></p>
+                            </div>
+                            <div id="kpiTripCoreIconBox" class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"></div>
+                        </div>
+                        <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span id="kpiTripCoreCount" class="text-slate-500 font-medium tabular-nums">交通 0 笔 · 住宿 0 笔</span>
+                            <span class="font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full">出行硬性大头</span>
+                        </div>
+                    </div>
+
+                    <!-- 旅行 KPI 3：餐饮、门票与购物 -->
+                    <div class="bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento hover:shadow-bento-hover transition-all flex flex-col justify-between">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">餐饮、游玩与购物</p>
+                                <div id="kpiTripPlayGroup" class="mt-3 space-y-1"></div>
+                                <p id="kpiTripPlayRef" class="hidden mt-1.5 text-[11px] font-mono text-slate-400"></p>
+                            </div>
+                            <div id="kpiTripPlayIconBox" class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"></div>
+                        </div>
+                        <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span id="kpiTripPlayCount" class="text-slate-500 font-medium tabular-nums">共 0 笔体验消费</span>
+                            <span id="kpiTripDaysBadge" class="font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full tabular-nums">共 1 天行程</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第二行：旅行支出明细 + 旅行双图表 -->
+                <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                    <!-- 左侧 (7列)：旅行消费录入与明细 -->
+                    <div class="lg:col-span-7 bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <span id="tripListTitleIcon" class="text-indigo-600 inline-flex"></span>
+                                    <span>行程消费明细</span>
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">支持机票用出发地币种、当地开销用目的地币种逐笔记录</p>
+                            </div>
+                            <div id="tripFilteredBadges" class="flex flex-wrap items-center gap-1.5"></div>
+                        </div>
+
+                        <!-- 添加旅行消费表单 -->
+                        <form id="addTripExpenseForm" class="bg-gradient-to-br from-slate-50 to-indigo-50/40 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-4">
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">消费日期</label>
+                                    <input type="date" id="tripExpDate" required
+                                        class="w-full px-3 py-2 text-xs sm:text-sm font-mono tabular-nums bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">旅行分类</label>
+                                    <select id="tripExpCategory" required
+                                        class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                                        <option value="机票交通">机票交通</option>
+                                        <option value="酒店住宿">酒店住宿</option>
+                                        <option value="餐饮美食">餐饮美食</option>
+                                        <option value="门票体验">门票体验</option>
+                                        <option value="购物伴手礼">购物伴手礼</option>
+                                        <option value="其他杂费">其他杂费</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">币种与金额</label>
+                                    <div class="flex rounded-xl border border-slate-200 bg-white overflow-hidden focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15">
+                                        <select id="tripExpCurrency" aria-label="旅行消费币种"
+                                            class="px-2 py-2 text-xs font-bold text-slate-800 bg-slate-50 border-r border-slate-200 focus:outline-none cursor-pointer"></select>
+                                        <input type="number" id="tripExpAmount" placeholder="0.00" step="0.01" min="0.01" required
+                                            class="w-full min-w-0 px-2.5 py-2 text-xs sm:text-sm font-mono font-bold tabular-nums focus:outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <input type="text" id="tripExpNote" placeholder="备注 (例如：往返机票、新宿酒店4晚、一兰拉面、TeamLab门票...)"
+                                    class="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                                <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-2xs transition-all flex items-center justify-center gap-1.5 shrink-0 active:scale-95">
+                                    <span id="addTripBtnIcon" class="inline-flex"></span>
+                                    <span>记入行程</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- 旅行分类筛选胶囊 -->
+                        <div id="tripCatFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                            <button type="button" data-cat="ALL" class="t-cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all shrink-0">全部</button>
+                            <button type="button" data-cat="机票交通" class="t-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">机票交通</button>
+                            <button type="button" data-cat="酒店住宿" class="t-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">酒店住宿</button>
+                            <button type="button" data-cat="餐饮美食" class="t-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">餐饮美食</button>
+                            <button type="button" data-cat="门票体验" class="t-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">门票体验</button>
+                            <button type="button" data-cat="购物伴手礼" class="t-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">购物伴手礼</button>
+                            <button type="button" data-cat="其他杂费" class="t-cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">其他杂费</button>
+                        </div>
+
+                        <!-- 旅行消费列表 -->
+                        <div id="tripExpenseList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- 右侧 (5列)：旅行可视化双图表 -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- 图表 1：旅行分类占比环形图 -->
+                        <div class="bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                                        <span class="w-2 h-4 rounded-full bg-indigo-500 inline-block"></span>
+                                        旅行消费结构占比
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">支持按单币种或折算参考查看</p>
+                                </div>
+                                <select id="tripChartCurrencyMode" aria-label="旅行图表币种维度"
+                                    class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer"></select>
+                            </div>
+                            <div id="tripDonutWrapper" class="relative h-[230px] flex items-center justify-center">
+                                <canvas id="tripDoughnutChart"></canvas>
+                                <div id="tripDonutCenterOverlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-7">
+                                    <span id="tripDonutSubLabel" class="text-[10px] font-medium text-slate-400">行程合计</span>
+                                    <span id="tripDonutCenterVal" class="text-sm font-mono font-extrabold text-slate-800 mt-0.5 tabular-nums">CA$ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 图表 2：行程每日花费柱状图 -->
+                        <div class="bg-white rounded-[20px] p-6 border border-slate-200/80 shadow-bento flex flex-col">
+                            <div class="mb-3">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <span class="w-2 h-4 rounded-full bg-teal-500 inline-block"></span>
+                                    行程每日花费趋势
+                                </h3>
+                                <p id="tripDailyBarSubtitle" class="text-xs text-slate-500 mt-0.5">按日期追踪每天支出峰值</p>
+                            </div>
+                            <div id="tripDailyBarWrapper" class="relative h-[210px] w-full">
+                                <canvas id="tripDailyBarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+        PulseExpense · 月度支出与旅行账本 · 每笔消费独立记录原始币种 · 所有数据保存在本地浏览器 (localStorage)
+    </footer>
+
+    <!-- 模态框 1：新建旅行行程 -->
+    <div id="newTripModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="newTripModalIconBox" class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center"></div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">新建旅行专项账本</h3>
+                        <p class="text-xs text-slate-500">创建独立的出行消费记录本</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNewTripModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="关闭"></button>
+            </div>
+
+            <form id="createTripForm" class="space-y-3.5">
+                <div class="grid grid-cols-4 gap-2.5">
+                    <div class="col-span-1">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">图标</label>
+                        <select id="newTripEmoji" class="w-full px-2 py-2 text-base text-center bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                            <option value="✈️">✈️</option>
+                            <option value="🇯🇵">🇯🇵</option>
+                            <option value="🇨🇦">🇨🇦</option>
+                            <option value="🇺🇸">🇺🇸</option>
+                            <option value="🇪🇺">🇪🇺</option>
+                            <option value="🇬🇧">🇬🇧</option>
+                            <option value="🇨🇳">🇨🇳</option>
+                            <option value="🏔️">🏔️</option>
+                            <option value="🏖️">🏖️</option>
+                        </select>
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">旅行名称</label>
+                        <input type="text" id="newTripName" placeholder="例如：温哥华滑雪周末 / 关西自由行" required
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">目的地 / 行程备注 (可选)</label>
+                    <input type="text" id="newTripDestination" placeholder="例如：日本东京、箱根 · 枫叶季"
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">出发日期</label>
+                        <input type="date" id="newTripStartDate" required
+                            class="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">返程日期</label>
+                        <input type="date" id="newTripEndDate" required
+                            class="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">目的地默认记账币种 (记账时仍可随时切换)</label>
+                    <select id="newTripDefaultCurrency"
+                        class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeNewTripModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                        取消
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition-all">
+                        创建并进入账本
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 模态框 2：数据备份、导入与重置 -->
+    <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="dataModalIconBox" class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"></div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">数据备份与管理</h3>
+                        <p class="text-xs text-slate-500">管理您的月度常规账单与旅行账本数据</p>
+                    </div>
+                </div>
+                <button id="closeDataModalBtn" type="button" onclick="closeDataModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="关闭"></button>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl text-xs text-slate-600 space-y-1.5 border border-slate-200/60">
+                <p>• <strong>全量 JSON 备份 / 导入</strong>：完整保存所有月份与旅行账单（含每笔独立币种）。</p>
+                <p>• <strong>恢复默认示例数据</strong>：还原多伦多日常 (CA$) + 国内网购 (¥) + 东京/班夫旅行示例。</p>
+                <p>• <strong>清空全部数据</strong>：清空所有记录，从空白账本开始。</p>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="exportJsonBtn" type="button" onclick="exportJSONBackup()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                        <span id="exportJsonIcon" class="inline-flex"></span>
+                        <span>导出 JSON 备份</span>
+                    </button>
+                    <label class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span id="importJsonIcon" class="inline-flex"></span>
+                        <span>导入 JSON 恢复</span>
+                        <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="handleImportJSON(event)">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="restoreDemoData()" class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-all">
+                        恢复默认示例数据
+                    </button>
+                    <button type="button" onclick="clearAllData()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all">
+                        清空全部数据
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局 Toast 容器 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 核心脚本：纯内联 SVG 图标库 + 状态管理 + 图表渲染 -->
+    <script>
+        // ==========================================
+        // 1. 纯内联 SVG 图标库 (零外部 CDN 图标依赖)
+        // ==========================================
+        const SVG_PATHS = {
+            compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+            calendar: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+            plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+            fx: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+            csv: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/>',
+            database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+            calculator: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+            chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+            chevronRight: '<path d="m9 18 6-6-6-6"/>',
+            chevronUp: '<path d="m18 15-6-6-6 6"/>',
+            chevronDown: '<path d="m6 9 6 6 6-6"/>',
+            chevronsDown: '<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
+            arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+            wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+            repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+            shoppingBag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+            layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+            copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+            plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+            plusCircle: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+            check: '<path d="M20 6 9 17l-5-5"/>',
+            edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+            trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+            receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/>',
+            search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+            utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+            car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+            home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+            gamepad: '<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+            heartPulse: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+            bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+            ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+            gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+            briefcase: '<rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+            luggage: '<path d="M6 20h0a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h0"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/>',
+            inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+            x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+            upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+            checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+            info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+            alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'
+        };
+
+        function svgIcon(name, sizeClass = 'w-4 h-4', strokeWidth = 2) {
+            const paths = SVG_PATHS[name] || SVG_PATHS.compass;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" class="${sizeClass} shrink-0" aria-hidden="true">${paths}</svg>`;
+        }
+
+        function hydrateStaticIcons() {
+            document.getElementById('brandLogoContainer').innerHTML = svgIcon('compass', 'w-5 h-5', 2.2);
+            document.getElementById('tabMonthlyIcon').innerHTML = svgIcon('calendar', 'w-4 h-4');
+            document.getElementById('tabTravelIcon').innerHTML = svgIcon('plane', 'w-4 h-4');
+            document.getElementById('fxToggleIcon').innerHTML = svgIcon('fx', 'w-3.5 h-3.5');
+            document.getElementById('exportCsvIcon').innerHTML = svgIcon('csv', 'w-3.5 h-3.5');
+            document.getElementById('dataModalIcon').innerHTML = svgIcon('database', 'w-3.5 h-3.5');
+            document.getElementById('fxDrawerIcon').innerHTML = svgIcon('calculator', 'w-3.5 h-3.5');
+
+            document.getElementById('prevMonthBtn').innerHTML = svgIcon('chevronLeft', 'w-4 h-4');
+            document.getElementById('nextMonthBtn').innerHTML = svgIcon('chevronRight', 'w-4 h-4');
+
+            document.getElementById('kpiMonthlyIconBox').innerHTML = svgIcon('wallet', 'w-6 h-6');
+            document.getElementById('kpiFixedIconBox').innerHTML = svgIcon('repeat', 'w-6 h-6');
+            document.getElementById('kpiDailyIconBox').innerHTML = svgIcon('shoppingBag', 'w-6 h-6');
+
+            document.getElementById('fixedCardTitleIcon').innerHTML = svgIcon('layers', 'w-5 h-5');
+            document.getElementById('copyPrevFixedIcon').innerHTML = svgIcon('copy', 'w-3.5 h-3.5');
+            document.getElementById('addFixedBtnIcon').innerHTML = svgIcon('plus', 'w-4 h-4');
+
+            document.getElementById('dailyCardTitleIcon').innerHTML = svgIcon('receipt', 'w-5 h-5');
+            document.getElementById('addDailyBtnIcon').innerHTML = svgIcon('plusCircle', 'w-4 h-4');
+            document.getElementById('dailySearchIcon').innerHTML = svgIcon('search', 'w-3.5 h-3.5');
+
+            document.getElementById('newTripBtnIcon').innerHTML = svgIcon('plus', 'w-4 h-4');
+            document.getElementById('expandSummaryIcon').innerHTML = svgIcon('chevronsDown', 'w-3.5 h-3.5');
+
+            document.getElementById('kpiTripIconBox').innerHTML = svgIcon('plane', 'w-6 h-6');
+            document.getElementById('kpiTripCoreIconBox').innerHTML = svgIcon('bed', 'w-6 h-6');
+            document.getElementById('kpiTripPlayIconBox').innerHTML = svgIcon('luggage', 'w-6 h-6');
+            document.getElementById('tripListTitleIcon').innerHTML = svgIcon('luggage', 'w-5 h-5');
+            document.getElementById('addTripBtnIcon').innerHTML = svgIcon('plusCircle', 'w-4 h-4');
+
+            document.getElementById('newTripModalIconBox').innerHTML = svgIcon('plane', 'w-5 h-5');
+            document.querySelector('#newTripModal button[onclick="closeNewTripModal()"]').innerHTML = svgIcon('x', 'w-4 h-4');
+
+            document.getElementById('dataModalIconBox').innerHTML = svgIcon('database', 'w-5 h-5');
+            document.getElementById('closeDataModalBtn').innerHTML = svgIcon('x', 'w-4 h-4');
+            document.getElementById('exportJsonIcon').innerHTML = svgIcon('download', 'w-3.5 h-3.5');
+            document.getElementById('importJsonIcon').innerHTML = svgIcon('upload', 'w-3.5 h-3.5');
+        }
+
+        // ==========================================
+        // 2. 多币种与分类配置
+        // ==========================================
+        const STORAGE_KEY = 'pulse_expense_travel_v4';
+        const CURRENT_REAL_MONTH = '2026-12';
+        const CURRENT_REAL_DATE = '2026-12-14';
+
+        const CURRENCY_LIST = [
+            { code: 'CAD', symbol: 'CA$', label: 'CA$ 加元', decimals: 2 },
+            { code: 'CNY', symbol: '¥',   label: '¥ 人民币', decimals: 2 },
+            { code: 'USD', symbol: '$',   label: '$ 美元',   decimals: 2 },
+            { code: 'JPY', symbol: 'JP¥', label: 'JP¥ 日元', decimals: 0 },
+            { code: 'EUR', symbol: '€',   label: '€ 欧元',   decimals: 2 },
+            { code: 'GBP', symbol: '£',   label: '£ 英镑',   decimals: 2 },
+            { code: 'HKD', symbol: 'HK$', label: 'HK$ 港币', decimals: 2 },
+            { code: 'KRW', symbol: '₩',   label: '₩ 韩元',   decimals: 0 }
+        ];
+
+        const CURRENCY_MAP = Object.fromEntries(CURRENCY_LIST.map(c => [c.code, c]));
+
+        // 相对 1 CA$ 的默认参考汇率
+        const DEFAULT_FX_FROM_CAD = {
+            CAD: 1,
+            CNY: 5.15,
+            USD: 0.72,
+            JPY: 110.0,
+            EUR: 0.67,
+            GBP: 0.57,
+            HKD: 5.60,
+            KRW: 995.0
+        };
+
+        const MONTHLY_CAT_META = {
+            '固定支出': { color: '#4F46E5', bg: 'bg-indigo-50',  text: 'text-indigo-700',  icon: 'repeat' },
+            '餐饮美食': { color: '#10B981', bg: 'bg-emerald-50', text: 'text-emerald-700', icon: 'utensils' },
+            '交通出行': { color: '#0EA5E9', bg: 'bg-sky-50',     text: 'text-sky-700',     icon: 'car' },
+            '购物消费': { color: '#F59E0B', bg: 'bg-amber-50',   text: 'text-amber-700',   icon: 'shoppingBag' },
+            '居家日用': { color: '#8B5CF6', bg: 'bg-violet-50',  text: 'text-violet-700',  icon: 'home' },
+            '休闲娱乐': { color: '#EC4899', bg: 'bg-pink-50',    text: 'text-pink-700',    icon: 'gamepad' },
+            '医疗健康': { color: '#F43F5E', bg: 'bg-rose-50',    text: 'text-rose-700',    icon: 'heartPulse' }
+        };
+
+        const TRAVEL_CAT_META = {
+            '机票交通':   { color: '#0284C7', bg: 'bg-sky-50',     text: 'text-sky-700',     icon: 'plane' },
+            '酒店住宿':   { color: '#4F46E5', bg: 'bg-indigo-50',  text: 'text-indigo-700',  icon: 'bed' },
+            '餐饮美食':   { color: '#10B981', bg: 'bg-emerald-50', text: 'text-emerald-700', icon: 'utensils' },
+            '门票体验':   { color: '#F59E0B', bg: 'bg-amber-50',   text: 'text-amber-700',   icon: 'ticket' },
+            '购物伴手礼': { color: '#EC4899', bg: 'bg-pink-50',    text: 'text-pink-700',    icon: 'gift' },
+            '其他杂费':   { color: '#64748B', bg: 'bg-slate-100',  text: 'text-slate-700',   icon: 'briefcase' }
+        };
+
+        // ==========================================
+        // 3. 全局状态与示例数据
+        // ==========================================
+        let appState = {
+            activeView: 'monthly',
+            currentMonth: CURRENT_REAL_MONTH,
+            monthlyCategoryFilter: 'ALL',
+            monthlySearchQuery: '',
+            monthlyChartCurrencyMode: 'AUTO',
+            lastFixedCurrency: 'CAD',
+            lastDailyCurrency: 'CAD',
+            months: {},
+            trips: [],
+            activeTripId: null,
+            tripListCollapsed: false,
+            tripCategoryFilter: 'ALL',
+            tripChartCurrencyMode: 'AUTO',
+            fxSettings: {
+                showRefTotal: false,
+                baseCurrency: 'CAD',
+                ratesFromCAD: { ...DEFAULT_FX_FROM_CAD }
+            }
+        };
+
+        let monthlyDonutChart = null;
+        let monthlyTrendChart = null;
+        let tripDonutChart = null;
+        let tripDailyBarChart = null;
+
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        function getCurrencyInfo(code) {
+            return CURRENCY_MAP[code] || CURRENCY_MAP.CAD;
+        }
+
+        function formatRawNumber(amount, code) {
+            const info = getCurrencyInfo(code);
+            return Number(amount || 0).toLocaleString('en-US', {
+                minimumFractionDigits: info.decimals,
+                maximumFractionDigits: info.decimals
+            });
+        }
+
+        function formatWithCurrency(amount, code) {
+            const info = getCurrencyInfo(code);
+            return `${info.symbol} ${formatRawNumber(amount, code)}`;
+        }
+
+        function convertToBaseCurrency(amount, fromCode) {
+            const base = appState.fxSettings.baseCurrency || 'CAD';
+            if (fromCode === base) return Number(amount || 0);
+            const rates = appState.fxSettings.ratesFromCAD;
+            const rateFrom = rates[fromCode] || 1;
+            const rateBase = rates[base] || 1;
+            const inCAD = Number(amount || 0) / rateFrom;
+            return inCAD * rateBase;
+        }
+
+        function groupTotalsByCurrency(items) {
+            const map = {};
+            items.forEach(item => {
+                const code = item.currency || 'CAD';
+                map[code] = (map[code] || 0) + Number(item.amount || 0);
+            });
+            return Object.entries(map)
+                .map(([code, total]) => ({ code, total: Math.round(total * 100) / 100 }))
+                .sort((a, b) => convertToBaseCurrency(b.total, b.code) - convertToBaseCurrency(a.total, a.code));
+        }
+
+        function renderCurrencyGroupHTML(groups, isDarkHero = false) {
+            if (!groups || groups.length === 0) {
+                const zeroStr = formatWithCurrency(0, 'CAD');
+                return isDarkHero
+                    ? `<div class="text-3xl sm:text-4xl font-mono font-extrabold tracking-tight tabular-nums text-white">${zeroStr}</div>`
+                    : `<div class="text-3xl font-mono font-extrabold tracking-tight tabular-nums text-slate-900">${zeroStr}</div>`;
+            }
+
+            const primary = groups[0];
+            const primaryHtml = isDarkHero
+                ? `<div class="text-3xl sm:text-4xl font-mono font-extrabold tracking-tight tabular-nums text-white truncate">${formatWithCurrency(primary.total, primary.code)}</div>`
+                : `<div class="text-3xl font-mono font-extrabold tracking-tight tabular-nums text-slate-900 truncate">${formatWithCurrency(primary.total, primary.code)}</div>`;
+
+            if (groups.length === 1) {
+                return primaryHtml;
+            }
+
+            const extrasHtml = groups.slice(1).map(g => {
+                const cls = isDarkHero
+                    ? 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-white/10 text-emerald-200 border border-white/10 tabular-nums'
+                    : 'inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200/80 tabular-nums';
+                return `<span class="${cls}">+ ${formatWithCurrency(g.total, g.code)}</span>`;
+            }).join('');
+
+            return `${primaryHtml}<div class="flex flex-wrap items-center gap-1.5 pt-1">${extrasHtml}</div>`;
+        }
+
+        function renderRefTotalLine(elId, items, groups) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            if (!appState.fxSettings.showRefTotal || !items || items.length === 0 || groups.length <= 1) {
+                el.classList.add('hidden');
+                el.textContent = '';
+                return;
+            }
+            const base = appState.fxSettings.baseCurrency || 'CAD';
+            const totalRef = items.reduce((acc, item) => acc + convertToBaseCurrency(item.amount, item.currency || 'CAD'), 0);
+            el.classList.remove('hidden');
+            el.textContent = `≈ 折算参考 ${formatWithCurrency(totalRef, base)}`;
+        }
+
+        function offsetMonth(monthStr, delta) {
+            const [y, m] = monthStr.split('-').map(Number);
+            const date = new Date(y, m - 1 + delta, 1);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatMonthCN(monthStr) {
+            const [y, m] = monthStr.split('-');
+            return `${y}年 ${parseInt(m, 10)}月`;
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function populateCurrencySelects() {
+            const shortHtml = CURRENCY_LIST.map(c => `<option value="${c.code}">${c.symbol} (${c.code})</option>`).join('');
+            const fullHtml = CURRENCY_LIST.map(c => `<option value="${c.code}">${c.label}</option>`).join('');
+            document.getElementById('newFixedCurrency').innerHTML = shortHtml;
+            document.getElementById('dailyCurrency').innerHTML = shortHtml;
+            document.getElementById('tripExpCurrency').innerHTML = shortHtml;
+            document.getElementById('newTripDefaultCurrency').innerHTML = fullHtml;
+        }
+
+        function createSeedData() {
+            const months = {
+                '2026-09': {
+                    fixedExpenses: [
+                        { id: uid(), name: '多伦多公寓房租/按揭', amount: 2150, currency: 'CAD', paid: true },
+                        { id: uid(), name: '水电网暖账单', amount: 122, currency: 'CAD', paid: true },
+                        { id: uid(), name: '物业/光纤网络', amount: 85, currency: 'CAD', paid: true },
+                        { id: uid(), name: '流媒体与云会员', amount: 68, currency: 'CNY', paid: true },
+                        { id: uid(), name: '海外软件订阅', amount: 20, currency: 'USD', paid: true }
+                    ],
+                    dailyExpenses: [
+                        { id: uid(), date: '2026-09-06', category: '餐饮美食', currency: 'CAD', amount: 98.00, note: '中秋与朋友火锅聚餐' },
+                        { id: uid(), date: '2026-09-14', category: '休闲娱乐', currency: 'CAD', amount: 48.00, note: '周末室内匹克球场地 AA' },
+                        { id: uid(), date: '2026-09-22', category: '居家日用', currency: 'CAD', amount: 118.40, note: 'T&T 大统华超市食材采购' },
+                        { id: uid(), date: '2026-09-28', category: '购物消费', currency: 'USD', amount: 89.00, note: '美亚购入人体工学鼠标' }
+                    ]
+                },
+                '2026-10': {
+                    fixedExpenses: [
+                        { id: uid(), name: '多伦多公寓房租/按揭', amount: 2150, currency: 'CAD', paid: true },
+                        { id: uid(), name: '水电网暖账单', amount: 129, currency: 'CAD', paid: true },
+                        { id: uid(), name: '物业/光纤网络', amount: 85, currency: 'CAD', paid: true },
+                        { id: uid(), name: '流媒体与云会员', amount: 68, currency: 'CNY', paid: true },
+                        { id: uid(), name: '海外软件订阅', amount: 20, currency: 'USD', paid: true }
+                    ],
+                    dailyExpenses: [
+                        { id: uid(), date: '2026-10-03', category: '餐饮美食', currency: 'CAD', amount: 62.30, note: '手冲咖啡与周末 Brunch' },
+                        { id: uid(), date: '2026-10-18', category: '居家日用', currency: 'CAD', amount: 154.00, note: '秋季家居床品与日用品' },
+                        { id: uid(), date: '2026-10-25', category: '购物消费', currency: 'CNY', amount: 320.00, note: '国内买书与秋冬季卫衣' },
+                        { id: uid(), date: '2026-10-29', category: '交通出行', currency: 'CAD', amount: 64.00, note: 'TTC 通勤卡充值' }
+                    ]
+                },
+                '2026-11': {
+                    fixedExpenses: [
+                        { id: uid(), name: '多伦多公寓房租/按揭', amount: 2150, currency: 'CAD', paid: true },
+                        { id: uid(), name: '水电网暖账单', amount: 145, currency: 'CAD', paid: true },
+                        { id: uid(), name: '物业/光纤网络', amount: 85, currency: 'CAD', paid: true },
+                        { id: uid(), name: '流媒体与云会员', amount: 68, currency: 'CNY', paid: true },
+                        { id: uid(), name: '海外软件订阅', amount: 20, currency: 'USD', paid: true }
+                    ],
+                    dailyExpenses: [
+                        { id: uid(), date: '2026-11-08', category: '餐饮美食', currency: 'CAD', amount: 115.00, note: '周五晚日式烧肉与清酒' },
+                        { id: uid(), date: '2026-11-11', category: '购物消费', currency: 'CNY', amount: 899.00, note: '双11购入降噪耳机与冬季保温杯' },
+                        { id: uid(), date: '2026-11-20', category: '居家日用', currency: 'CAD', amount: 168.50, note: 'Costco 家庭生活物资囤货' },
+                        { id: uid(), date: '2026-11-27', category: '购物消费', currency: 'CAD', amount: 245.00, note: '黑五折扣购入冬季防风羽绒服' }
+                    ]
+                },
+                '2026-12': {
+                    fixedExpenses: [
+                        { id: uid(), name: '多伦多公寓房租/按揭', amount: 2150, currency: 'CAD', paid: true },
+                        { id: uid(), name: '水电网暖账单', amount: 152, currency: 'CAD', paid: true },
+                        { id: uid(), name: '物业/光纤网络', amount: 85, currency: 'CAD', paid: true },
+                        { id: uid(), name: '流媒体与云会员', amount: 68, currency: 'CNY', paid: false },
+                        { id: uid(), name: '海外软件订阅', amount: 20, currency: 'USD', paid: false }
+                    ],
+                    dailyExpenses: [
+                        { id: uid(), date: '2026-12-02', category: '餐饮美食', currency: 'CAD', amount: 46.80, note: '工作日轻食沙拉与精品拿铁' },
+                        { id: uid(), date: '2026-12-05', category: '休闲娱乐', currency: 'CAD', amount: 42.00, note: '周末室内匹克球双打场地 AA' },
+                        { id: uid(), date: '2026-12-08', category: '交通出行', currency: 'CAD', amount: 64.00, note: 'TTC 地铁与电车月卡充值' },
+                        { id: uid(), date: '2026-12-10', category: '居家日用', currency: 'CAD', amount: 128.50, note: '生鲜超市水果牛奶及厨房用品' },
+                        { id: uid(), date: '2026-12-11', category: '购物消费', currency: 'CNY', amount: 358.00, note: '京东下单中文技术书籍与新春礼盒' },
+                        { id: uid(), date: '2026-12-13', category: '餐饮美食', currency: 'CAD', amount: 94.00, note: '周五晚与好友炭火烤肉聚餐' },
+                        { id: uid(), date: '2026-12-14', category: '医疗健康', currency: 'USD', amount: 34.50, note: 'iHerb 购入复合维生素与护眼胶囊' }
+                    ]
+                }
+            };
+
+            const trip1Id = 'trip_tokyo_2026';
+            const trip2Id = 'trip_banff_2026';
+
+            const trips = [
+                {
+                    id: trip1Id,
+                    emoji: '🇯🇵',
+                    name: '东京 & 箱根秋季自由行',
+                    destination: '日本东京 · 箱根',
+                    startDate: '2026-10-08',
+                    endDate: '2026-10-14',
+                    defaultCurrency: 'JPY',
+                    expenses: [
+                        { id: uid(), date: '2026-10-08', category: '机票交通', currency: 'CAD', amount: 1180.00, note: '多伦多往返东京羽田直飞含税机票' },
+                        { id: uid(), date: '2026-10-08', category: '酒店住宿', currency: 'JPY', amount: 78000, note: '新宿精品酒店 4 晚住宿' },
+                        { id: uid(), date: '2026-10-09', category: '餐饮美食', currency: 'JPY', amount: 12400, note: '筑地市场海鲜丼与银座寿司晚餐' },
+                        { id: uid(), date: '2026-10-10', category: '门票体验', currency: 'JPY', amount: 9600, note: 'TeamLab Planets 展览与晴空塔展望台' },
+                        { id: uid(), date: '2026-10-11', category: '酒店住宿', currency: 'JPY', amount: 46000, note: '箱根温泉旅馆一泊二食体验' },
+                        { id: uid(), date: '2026-10-12', category: '机票交通', currency: 'JPY', amount: 11500, note: '小田急浪漫特快与西瓜卡 Suica 充值' },
+                        { id: uid(), date: '2026-10-13', category: '购物伴手礼', currency: 'JPY', amount: 34500, note: '表参道药妆护肤品与白色恋人伴手礼' },
+                        { id: uid(), date: '2026-10-14', category: '其他杂费', currency: 'CNY', amount: 128.00, note: '日本 7 日不限流量 eSIM 漫游包' }
+                    ]
+                },
+                {
+                    id: trip2Id,
+                    emoji: '🏔️',
+                    name: '班夫 & 贾斯珀国家公园自驾',
+                    destination: '加拿大阿尔伯塔省 · 落基山脉',
+                    startDate: '2026-09-15',
+                    endDate: '2026-09-20',
+                    defaultCurrency: 'CAD',
+                    expenses: [
+                        { id: uid(), date: '2026-09-15', category: '机票交通', currency: 'CAD', amount: 420.00, note: '飞往卡尔加里往返机票' },
+                        { id: uid(), date: '2026-09-15', category: '机票交通', currency: 'CAD', amount: 385.00, note: 'SUV 租车 6 天及全险油费' },
+                        { id: uid(), date: '2026-09-16', category: '酒店住宿', currency: 'CAD', amount: 790.00, note: '坎莫尔山景木屋民宿 5 晚' },
+                        { id: uid(), date: '2026-09-17', category: '门票体验', currency: 'CAD', amount: 148.00, note: '露易丝湖缆车与冰原雪车套票' },
+                        { id: uid(), date: '2026-09-18', category: '餐饮美食', currency: 'CAD', amount: 215.50, note: '班夫镇阿尔伯塔牛排馆与湖畔午餐' },
+                        { id: uid(), date: '2026-09-20', category: '购物伴手礼', currency: 'CAD', amount: 86.00, note: '国家公园纪念徽章与枫糖礼盒' }
+                    ]
+                }
+            ];
+
+            return { months, trips, activeTripId: trip1Id };
+        }
+
+        function ensureMonthData(monthStr) {
+            if (!appState.months[monthStr]) {
+                appState.months[monthStr] = { fixedExpenses: [], dailyExpenses: [] };
+                saveState();
+            }
+            return appState.months[monthStr];
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.months) {
+                        appState.activeView = parsed.activeView || 'monthly';
+                        appState.currentMonth = parsed.currentMonth || CURRENT_REAL_MONTH;
+                        appState.lastFixedCurrency = parsed.lastFixedCurrency || 'CAD';
+                        appState.lastDailyCurrency = parsed.lastDailyCurrency || 'CAD';
+                        appState.months = parsed.months;
+                        appState.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
+                        appState.activeTripId = parsed.activeTripId || (appState.trips[0]?.id || null);
+                        appState.tripListCollapsed = Boolean(parsed.tripListCollapsed);
+                        if (parsed.fxSettings) {
+                            appState.fxSettings = {
+                                showRefTotal: Boolean(parsed.fxSettings.showRefTotal),
+                                baseCurrency: parsed.fxSettings.baseCurrency || 'CAD',
+                                ratesFromCAD: { ...DEFAULT_FX_FROM_CAD, ...(parsed.fxSettings.ratesFromCAD || {}) }
+                            };
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('加载本地存储失败:', e);
+            }
+            const seed = createSeedData();
+            appState.months = seed.months;
+            appState.trips = seed.trips;
+            appState.activeTripId = seed.activeTripId;
+            appState.tripListCollapsed = false;
+            saveState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    activeView: appState.activeView,
+                    currentMonth: appState.currentMonth,
+                    lastFixedCurrency: appState.lastFixedCurrency,
+                    lastDailyCurrency: appState.lastDailyCurrency,
+                    months: appState.months,
+                    trips: appState.trips,
+                    activeTripId: appState.activeTripId,
+                    tripListCollapsed: appState.tripListCollapsed,
+                    fxSettings: appState.fxSettings
+                }));
+            } catch (e) {
+                showToast('本地存储保存失败', 'error');
+            }
+        }
+
+        // ==========================================
+        // 4. Toast 提示、折算参考与旅行列表折叠
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styleMap = {
+                success: 'bg-slate-900 text-white border-slate-700',
+                info: 'bg-indigo-600 text-white border-indigo-500',
+                error: 'bg-rose-600 text-white border-rose-500'
+            };
+            const iconName = type === 'error' ? 'alertCircle' : (type === 'info' ? 'info' : 'checkCircle');
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${styleMap[type] || styleMap.success}`;
+            toast.innerHTML = `${svgIcon(iconName, 'w-4 h-4')}<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function syncFxDrawerUI() {
+            document.getElementById('baseCurrencySelect').value = appState.fxSettings.baseCurrency || 'CAD';
+            document.getElementById('showRefTotalToggle').checked = Boolean(appState.fxSettings.showRefTotal);
+            document.querySelectorAll('.fx-rate-input').forEach(inp => {
+                const code = inp.dataset.fx;
+                inp.value = appState.fxSettings.ratesFromCAD[code] ?? DEFAULT_FX_FROM_CAD[code];
+            });
+        }
+
+        function toggleFxDrawer() {
+            const drawer = document.getElementById('fxDrawer');
+            const btn = document.getElementById('fxToggleBtn');
+            const isHidden = drawer.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        }
+
+        function resetFxRates() {
+            appState.fxSettings.ratesFromCAD = { ...DEFAULT_FX_FROM_CAD };
+            saveState();
+            syncFxDrawerUI();
+            renderAll();
+            showToast('已重置默认参考汇率', 'info');
+        }
+
+        document.getElementById('baseCurrencySelect').addEventListener('change', (e) => {
+            appState.fxSettings.baseCurrency = e.target.value;
+            saveState();
+            renderAll();
+        });
+
+        document.getElementById('showRefTotalToggle').addEventListener('change', (e) => {
+            appState.fxSettings.showRefTotal = e.target.checked;
+            saveState();
+            renderAll();
+        });
+
+        document.querySelectorAll('.fx-rate-input').forEach(inp => {
+            inp.addEventListener('change', () => {
+                const code = inp.dataset.fx;
+                const val = parseFloat(inp.value);
+                if (!isNaN(val) && val > 0) {
+                    appState.fxSettings.ratesFromCAD[code] = val;
+                    saveState();
+                    renderAll();
+                } else {
+                    inp.value = appState.fxSettings.ratesFromCAD[code];
+                }
+            });
+        });
+
+        function toggleTripListCollapsed() {
+            appState.tripListCollapsed = !appState.tripListCollapsed;
+            saveState();
+            syncTripListCollapseUI();
+        }
+
+        function syncTripListCollapseUI() {
+            const collapsed = Boolean(appState.tripListCollapsed);
+            const panel = document.getElementById('tripListCollapsiblePanel');
+            const summaryBar = document.getElementById('tripListCollapsedSummary');
+            const toggleBtn = document.getElementById('toggleTripListBtn');
+            const toggleLabel = document.getElementById('toggleTripListLabel');
+            const toggleIcon = document.getElementById('toggleTripListIcon');
+
+            if (panel) panel.classList.toggle('is-collapsed', collapsed);
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+            if (toggleLabel) toggleLabel.textContent = collapsed ? '展开' : '收起';
+            if (toggleIcon) toggleIcon.innerHTML = svgIcon(collapsed ? 'chevronDown' : 'chevronUp', 'w-4 h-4');
+
+            if (summaryBar) {
+                if (collapsed) {
+                    summaryBar.classList.remove('hidden');
+                    summaryBar.classList.add('flex');
+                } else {
+                    summaryBar.classList.add('hidden');
+                    summaryBar.classList.remove('flex');
+                }
+            }
+
+            const countPill = document.getElementById('collapsedTripCountPill');
+            const activeInfo = document.getElementById('collapsedActiveTripInfo');
+            const activeTotal = document.getElementById('collapsedActiveTripTotal');
+            if (countPill) countPill.textContent = `共 ${appState.trips.length} 个账本`;
+
+            const activeTrip = getActiveTrip();
+            if (activeInfo && activeTotal) {
+                if (activeTrip) {
+                    activeInfo.textContent = `当前：${activeTrip.emoji || '✈️'} ${activeTrip.name}`;
+                    const groups = groupTotalsByCurrency(activeTrip.expenses);
+                    activeTotal.textContent = groups.length
+                        ? groups.map(g => formatWithCurrency(g.total, g.code)).join(' + ')
+                        : formatWithCurrency(0, activeTrip.defaultCurrency || 'CAD');
+                } else {
+                    activeInfo.textContent = '当前：暂无选中行程';
+                    activeTotal.textContent = '';
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. 视图切换与月度常规支出交互
+        // ==========================================
+        function switchMainView(view) {
+            appState.activeView = view;
+            saveState();
+            renderAll();
+        }
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+            appState.currentMonth = offsetMonth(appState.currentMonth, -1);
+            saveState();
+            renderAll();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+            appState.currentMonth = offsetMonth(appState.currentMonth, 1);
+            saveState();
+            renderAll();
+        });
+
+        function jumpToCurrentMonth() {
+            if (appState.currentMonth !== CURRENT_REAL_MONTH) {
+                appState.currentMonth = CURRENT_REAL_MONTH;
+                saveState();
+                renderAll();
+                showToast(`已回到本月 (${formatMonthCN(CURRENT_REAL_MONTH)})`, 'info');
+            }
+        }
+
+        document.getElementById('addFixedForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('newFixedName');
+            const currSelect = document.getElementById('newFixedCurrency');
+            const amtInput = document.getElementById('newFixedAmount');
+
+            const name = nameInput.value.trim();
+            const currency = currSelect.value;
+            const amount = parseFloat(amtInput.value);
+            if (!name || isNaN(amount) || amount < 0) return;
+
+            const data = ensureMonthData(appState.currentMonth);
+            data.fixedExpenses.push({
+                id: uid(),
+                name,
+                amount: Math.round(amount * 100) / 100,
+                currency,
+                paid: false
+            });
+
+            appState.lastFixedCurrency = currency;
+            nameInput.value = '';
+            amtInput.value = '';
+            saveState();
+            renderAll();
+            showToast(`已添加固定支出「${name}」(${formatWithCurrency(amount, currency)})`);
+        });
+
+        function toggleFixedPaid(id) {
+            const data = ensureMonthData(appState.currentMonth);
+            const item = data.fixedExpenses.find(f => f.id === id);
+            if (item) {
+                item.paid = !item.paid;
+                saveState();
+                renderAll();
+                showToast(item.paid ? `已标记「${item.name}」为已支付` : `已切换「${item.name}」为待支付`, 'info');
+            }
+        }
+
+        function deleteFixedItem(id) {
+            const data = ensureMonthData(appState.currentMonth);
+            const idx = data.fixedExpenses.findIndex(f => f.id === id);
+            if (idx > -1) {
+                const removed = data.fixedExpenses.splice(idx, 1)[0];
+                saveState();
+                renderAll();
+                showToast(`已删除固定支出「${removed.name}」`, 'info');
+            }
+        }
+
+        function startEditFixed(id) {
+            const disp = document.getElementById(`fixed-disp-${id}`);
+            const edit = document.getElementById(`fixed-edit-${id}`);
+            const inp = document.getElementById(`fixed-inp-${id}`);
+            if (!disp || !edit || !inp) return;
+            disp.classList.add('hidden');
+            edit.classList.remove('hidden');
+            edit.classList.add('flex');
+            inp.focus();
+            inp.select();
+        }
+
+        function commitEditFixed(id) {
+            const currEl = document.getElementById(`fixed-curr-${id}`);
+            const inpEl = document.getElementById(`fixed-inp-${id}`);
+            if (!currEl || !inpEl) return;
+
+            const newCurr = currEl.value;
+            const newVal = parseFloat(inpEl.value);
+            const data = ensureMonthData(appState.currentMonth);
+            const item = data.fixedExpenses.find(f => f.id === id);
+
+            if (item && !isNaN(newVal) && newVal >= 0) {
+                const rounded = Math.round(newVal * 100) / 100;
+                if (item.amount !== rounded || item.currency !== newCurr) {
+                    item.amount = rounded;
+                    item.currency = newCurr;
+                    saveState();
+                    showToast(`「${item.name}」已更新为 ${formatWithCurrency(rounded, newCurr)}`);
+                }
+            }
+            renderAll();
+        }
+
+        function copyPrevMonthFixed() {
+            const prevMonth = offsetMonth(appState.currentMonth, -1);
+            const prevData = appState.months[prevMonth];
+            if (!prevData || !prevData.fixedExpenses || prevData.fixedExpenses.length === 0) {
+                showToast(`${formatMonthCN(prevMonth)} 暂无可复制的固定支出项`, 'error');
+                return;
+            }
+            const currData = ensureMonthData(appState.currentMonth);
+            currData.fixedExpenses = prevData.fixedExpenses.map(f => ({
+                id: uid(),
+                name: f.name,
+                amount: f.amount,
+                currency: f.currency || 'CAD',
+                paid: false
+            }));
+            saveState();
+            renderAll();
+            showToast(`已复制 ${formatMonthCN(prevMonth)} 的 ${currData.fixedExpenses.length} 项固定支出`);
+        }
+
+        document.getElementById('addDailyForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dateVal = document.getElementById('dailyDate').value;
+            const catVal = document.getElementById('dailyCategory').value;
+            const currVal = document.getElementById('dailyCurrency').value;
+            const amtVal = parseFloat(document.getElementById('dailyAmount').value);
+            const noteVal = document.getElementById('dailyNote').value.trim();
+
+            if (!dateVal || isNaN(amtVal) || amtVal <= 0) return;
+
+            const targetMonth = dateVal.slice(0, 7);
+            const data = ensureMonthData(targetMonth);
+            const rounded = Math.round(amtVal * 100) / 100;
+
+            data.dailyExpenses.unshift({
+                id: uid(),
+                date: dateVal,
+                category: catVal,
+                currency: currVal,
+                amount: rounded,
+                note: noteVal || `${catVal}消费`
+            });
+
+            appState.lastDailyCurrency = currVal;
+
+            if (targetMonth !== appState.currentMonth) {
+                appState.currentMonth = targetMonth;
+                showToast(`已记录并切换至 ${formatMonthCN(targetMonth)}`, 'info');
+            } else {
+                showToast(`已记一笔：${catVal} ${formatWithCurrency(rounded, currVal)}`);
+            }
+
+            document.getElementById('dailyAmount').value = '';
+            document.getElementById('dailyNote').value = '';
+            saveState();
+            renderAll();
+        });
+
+        function deleteDailyExpense(id) {
+            const data = ensureMonthData(appState.currentMonth);
+            const idx = data.dailyExpenses.findIndex(d => d.id === id);
+            if (idx > -1) {
+                data.dailyExpenses.splice(idx, 1);
+                saveState();
+                renderAll();
+                showToast('已删除该笔消费记录', 'info');
+            }
+        }
+
+        function startEditDaily(id) {
+            const disp = document.getElementById(`daily-disp-${id}`);
+            const edit = document.getElementById(`daily-edit-${id}`);
+            const inp = document.getElementById(`daily-inp-${id}`);
+            if (!disp || !edit || !inp) return;
+            disp.classList.add('hidden');
+            edit.classList.remove('hidden');
+            edit.classList.add('flex');
+            inp.focus();
+            inp.select();
+        }
+
+        function commitEditDaily(id) {
+            const currEl = document.getElementById(`daily-curr-${id}`);
+            const inpEl = document.getElementById(`daily-inp-${id}`);
+            if (!currEl || !inpEl) return;
+            const newCurr = currEl.value;
+            const newVal = parseFloat(inpEl.value);
+            const data = ensureMonthData(appState.currentMonth);
+            const item = data.dailyExpenses.find(d => d.id === id);
+            if (item && !isNaN(newVal) && newVal > 0) {
+                const rounded = Math.round(newVal * 100) / 100;
+                if (item.amount !== rounded || item.currency !== newCurr) {
+                    item.amount = rounded;
+                    item.currency = newCurr;
+                    saveState();
+                    showToast(`已更新该笔消费为 ${formatWithCurrency(rounded, newCurr)}`);
+                }
+            }
+            renderAll();
+        }
+
+        document.getElementById('monthlyCatFilterBar').addEventListener('click', (e) => {
+            const btn = e.target.closest('.m-cat-pill');
+            if (!btn) return;
+            appState.monthlyCategoryFilter = btn.dataset.cat;
+
+            document.querySelectorAll('.m-cat-pill').forEach(p => {
+                p.classList.remove('bg-slate-900', 'text-white', 'active');
+                p.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            btn.classList.remove('bg-slate-100', 'text-slate-600');
+            btn.classList.add('bg-slate-900', 'text-white', 'active');
+
+            renderDailyList();
+        });
+
+        document.getElementById('dailySearchInput').addEventListener('input', (e) => {
+            appState.monthlySearchQuery = e.target.value.trim().toLowerCase();
+            renderDailyList();
+        });
+
+        document.getElementById('monthlyChartCurrencyMode').addEventListener('change', (e) => {
+            appState.monthlyChartCurrencyMode = e.target.value;
+            renderMonthlyCharts();
+        });
+
+        // ==========================================
+        // 6. 渲染月度常规支出视图
+        // ==========================================
+        function renderMonthlyView() {
+            const monthStr = appState.currentMonth;
+            const data = ensureMonthData(monthStr);
+
+            document.getElementById('newFixedCurrency').value = appState.lastFixedCurrency;
+            document.getElementById('dailyCurrency').value = appState.lastDailyCurrency;
+
+            document.getElementById('currentMonthLabel').textContent = formatMonthCN(monthStr);
+            const todayBtn = document.getElementById('jumpTodayBtn');
+            if (monthStr === CURRENT_REAL_MONTH) {
+                todayBtn.textContent = '本月';
+                todayBtn.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 cursor-default';
+            } else {
+                todayBtn.textContent = '回到本月';
+                todayBtn.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 hover:bg-indigo-100 cursor-pointer transition-colors';
+            }
+
+            const dateInput = document.getElementById('dailyDate');
+            if (!dateInput.value || !dateInput.value.startsWith(monthStr)) {
+                dateInput.value = monthStr === CURRENT_REAL_MONTH ? CURRENT_REAL_DATE : `${monthStr}-01`;
+            }
+
+            // 关联旅行快捷跳转条
+            const linkedTrips = appState.trips.filter(t =>
+                (t.startDate && t.startDate.startsWith(monthStr)) ||
+                (t.endDate && t.endDate.startsWith(monthStr))
+            );
+            const linkedBar = document.getElementById('monthlyLinkedTripBar');
+            if (linkedTrips.length > 0) {
+                linkedBar.innerHTML = linkedTrips.map(t => `
+                    <button type="button" onclick="openTripById('${t.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold border border-indigo-200/70 transition-all">
+                        <span>${escapeHTML(t.emoji || '✈️')}</span>
+                        <span>本月关联旅行：${escapeHTML(t.name)}</span>
+                        ${svgIcon('arrowUpRight', 'w-3.5 h-3.5')}
+                    </button>
+                `).join('');
+            } else {
+                linkedBar.innerHTML = `
+                    <button type="button" onclick="switchMainView('travel')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold border border-slate-200/80 transition-all">
+                        ${svgIcon('plane', 'w-3.5 h-3.5 text-indigo-600')}
+                        <span>前往旅行专项账本</span>
+                    </button>`;
+            }
+
+            const allItems = [...data.fixedExpenses, ...data.dailyExpenses];
+            const totalGroups = groupTotalsByCurrency(allItems);
+            const fixedGroups = groupTotalsByCurrency(data.fixedExpenses);
+            const dailyGroups = groupTotalsByCurrency(data.dailyExpenses);
+
+            // 较上月参考环比
+            const prevMonthStr = offsetMonth(monthStr, -1);
+            const prevData = appState.months[prevMonthStr];
+            const momBadge = document.getElementById('monthlyMomBadge');
+            if (prevData && allItems.length > 0) {
+                const prevAll = [...prevData.fixedExpenses, ...prevData.dailyExpenses];
+                const currRef = prevAll.length > 0 ? allItems.reduce((s, i) => s + convertToBaseCurrency(i.amount, i.currency), 0) : 0;
+                const prevRef = prevAll.reduce((s, i) => s + convertToBaseCurrency(i.amount, i.currency), 0);
+                if (prevRef > 0 && currRef > 0) {
+                    const pct = ((currRef - prevRef) / prevRef) * 100;
+                    const sign = pct > 0 ? '+' : '';
+                    momBadge.textContent = `较上月 ${sign}${pct.toFixed(1)}%`;
+                } else {
+                    momBadge.textContent = '较上月 --';
+                }
+            } else {
+                momBadge.textContent = '较上月 --';
+            }
+
+            document.getElementById('monthlyCurrencyCountBadge').textContent = `${Math.max(1, totalGroups.length)} 种货币`;
+            document.getElementById('kpiMonthlyTotalGroup').innerHTML = renderCurrencyGroupHTML(totalGroups, true);
+            renderRefTotalLine('kpiMonthlyTotalRef', allItems, totalGroups);
+            document.getElementById('kpiMonthlyMixText').textContent = `固定 ${data.fixedExpenses.length} 项 · 日常 ${data.dailyExpenses.length} 笔`;
+            document.getElementById('kpiMonthlyTotalItems').textContent = `共 ${allItems.length} 笔记录`;
+
+            const fixedPaidCount = data.fixedExpenses.filter(i => i.paid).length;
+            const fixedUnpaidCount = data.fixedExpenses.length - fixedPaidCount;
+            document.getElementById('kpiFixedTotalGroup').innerHTML = renderCurrencyGroupHTML(fixedGroups, false);
+            renderRefTotalLine('kpiFixedTotalRef', data.fixedExpenses, fixedGroups);
+            document.getElementById('kpiFixedStatusText').textContent = `已付 ${fixedPaidCount} 项 · 待付 ${fixedUnpaidCount} 项`;
+
+            document.getElementById('kpiDailyTotalGroup').innerHTML = renderCurrencyGroupHTML(dailyGroups, false);
+            renderRefTotalLine('kpiDailyTotalRef', data.dailyExpenses, dailyGroups);
+            document.getElementById('kpiDailyCountText').textContent = `共 ${data.dailyExpenses.length} 笔消费记录`;
+
+            const catTotalsRef = {};
+            data.dailyExpenses.forEach(d => {
+                catTotalsRef[d.category] = (catTotalsRef[d.category] || 0) + convertToBaseCurrency(d.amount, d.currency);
+            });
+            const topCatEntry = Object.entries(catTotalsRef).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('kpiDailyTopCatBadge').textContent = topCatEntry ? `最高: ${topCatEntry[0]}` : '最高: --';
+
+            const copyBtn = document.getElementById('copyPrevFixedBtn');
+            copyBtn.className = data.fixedExpenses.length === 0
+                ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-2xs transition-all active:scale-95'
+                : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/60 transition-all active:scale-95';
+
+            renderFixedList();
+            renderDailyList();
+            renderMonthlyCharts();
+        }
+
+        function renderFixedList() {
+            const container = document.getElementById('fixedExpenseList');
+            const footerEl = document.getElementById('fixedFooterSummary');
+            const data = ensureMonthData(appState.currentMonth);
+
+            if (data.fixedExpenses.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+                        <div class="text-slate-300 mx-auto mb-2 flex justify-center">${svgIcon('inbox', 'w-8 h-8')}</div>
+                        <p class="text-xs font-medium text-slate-500">本月暂无固定支出项</p>
+                        <p class="text-[11px] text-slate-400 mt-1">可在上方添加或点击“复制上月固定项”</p>
+                    </div>`;
+                footerEl.innerHTML = `<span>暂无固定账单记录</span>`;
+                return;
+            }
+
+            container.innerHTML = data.fixedExpenses.map(item => {
+                const currOptions = CURRENCY_LIST.map(c =>
+                    `<option value="${c.code}" ${c.code === item.currency ? 'selected' : ''}>${c.symbol}</option>`
+                ).join('');
+
+                return `
+                <div class="group flex items-center justify-between gap-2.5 p-3 rounded-2xl border transition-all ${item.paid ? 'bg-slate-50/85 border-slate-200/70' : 'bg-white border-slate-200 hover:border-indigo-300 shadow-2xs'}">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <button type="button" onclick="toggleFixedPaid('${item.id}')" title="${item.paid ? '点击切换为待支付' : '点击标记为已支付'}"
+                            class="w-6 h-6 rounded-xl flex items-center justify-center border transition-all shrink-0 ${item.paid ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs' : 'bg-white border-slate-300 text-transparent hover:border-emerald-500'}">
+                            ${svgIcon('check', 'w-3.5 h-3.5', 3)}
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs sm:text-sm font-semibold truncate transition-colors ${item.paid ? 'text-slate-400 line-through' : 'text-slate-800'}">${escapeHTML(item.name)}</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <button type="button" onclick="toggleFixedPaid('${item.id}')" class="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.2 rounded-md transition-colors ${item.paid ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}">
+                                    ${item.paid ? '已支付' : '待支付'}
+                                </button>
+                                <span class="text-[10px] font-mono font-semibold text-slate-400">${item.currency}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="fixed-disp-${item.id}" type="button" onclick="startEditFixed('${item.id}')" title="点击修改数额或币种"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs sm:text-sm font-mono font-bold tabular-nums transition-all ${item.paid ? 'text-slate-500 bg-slate-100/80 hover:bg-indigo-50 hover:text-indigo-600' : 'text-indigo-950 bg-indigo-50/70 hover:bg-indigo-100'}">
+                            <span>${formatWithCurrency(item.amount, item.currency)}</span>
+                            <span class="opacity-50 inline-flex">${svgIcon('edit', 'w-3 h-3')}</span>
+                        </button>
+
+                        <div id="fixed-edit-${item.id}" class="hidden items-center gap-1 bg-white border-2 border-indigo-500 rounded-xl px-1.5 py-0.5 shadow-sm">
+                            <select id="fixed-curr-${item.id}" class="text-xs font-bold text-indigo-700 bg-transparent focus:outline-none cursor-pointer">
+                                ${currOptions}
+                            </select>
+                            <input type="number" id="fixed-inp-${item.id}" value="${item.amount}" step="0.01" min="0"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();commitEditFixed('${item.id}');} else if(event.key==='Escape'){renderAll();}"
+                                class="w-20 text-right text-xs sm:text-sm font-mono font-bold tabular-nums text-slate-900 focus:outline-none">
+                            <button type="button" onclick="commitEditFixed('${item.id}')" class="p-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700" title="确认保存">
+                                ${svgIcon('check', 'w-3 h-3', 2.5)}
+                            </button>
+                        </div>
+
+                        <button type="button" onclick="deleteFixedItem('${item.id}')" title="删除此固定支出项"
+                            class="p-1.5 rounded-xl text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors opacity-80 sm:opacity-0 sm:group-hover:opacity-100">
+                            ${svgIcon('trash', 'w-3.5 h-3.5')}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const paidGroups = groupTotalsByCurrency(data.fixedExpenses.filter(i => i.paid));
+            const unpaidGroups = groupTotalsByCurrency(data.fixedExpenses.filter(i => !i.paid));
+            const paidStr = paidGroups.length ? paidGroups.map(g => formatWithCurrency(g.total, g.code)).join(' + ') : '0';
+            const unpaidStr = unpaidGroups.length ? unpaidGroups.map(g => formatWithCurrency(g.total, g.code)).join(' + ') : '0';
+
+            footerEl.innerHTML = `
+                <span>已付: <strong class="text-emerald-600 font-mono">${paidStr}</strong></span>
+                <span>待付: <strong class="text-amber-600 font-mono">${unpaidStr}</strong></span>
+            `;
+        }
+
+        function renderDailyList() {
+            const container = document.getElementById('dailyExpenseList');
+            const badgesContainer = document.getElementById('filteredDailyBadges');
+            const data = ensureMonthData(appState.currentMonth);
+
+            const sorted = [...data.dailyExpenses].sort((a, b) => b.date.localeCompare(a.date));
+            const filtered = sorted.filter(item => {
+                const matchCat = appState.monthlyCategoryFilter === 'ALL' || item.category === appState.monthlyCategoryFilter;
+                const q = appState.monthlySearchQuery;
+                const matchQuery = !q ||
+                    item.note.toLowerCase().includes(q) ||
+                    item.category.toLowerCase().includes(q) ||
+                    item.currency.toLowerCase().includes(q) ||
+                    String(item.amount).includes(q);
+                return matchCat && matchQuery;
+            });
+
+            const filteredGroups = groupTotalsByCurrency(filtered);
+            if (filteredGroups.length === 0) {
+                badgesContainer.innerHTML = `<span class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-slate-500 font-mono">筛选合计: 0</span>`;
+            } else {
+                badgesContainer.innerHTML = filteredGroups.map(g => `
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/60 tabular-nums">
+                        ${formatWithCurrency(g.total, g.code)}
+                    </span>
+                `).join('');
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+                        <div class="text-slate-300 mx-auto mb-2 flex justify-center">${svgIcon('receipt', 'w-8 h-8')}</div>
+                        <p class="text-xs font-medium text-slate-500">没有找到匹配的日常消费记录</p>
+                        <p class="text-[11px] text-slate-400 mt-1">在上方表单记一笔，或切换其他分类查看</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const meta = MONTHLY_CAT_META[item.category] || MONTHLY_CAT_META['居家日用'];
+                const currOptions = CURRENCY_LIST.map(c =>
+                    `<option value="${c.code}" ${c.code === item.currency ? 'selected' : ''}>${c.symbol}</option>`
+                ).join('');
+
+                return `
+                    <div class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-emerald-300 hover:shadow-2xs transition-all">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="w-10 h-10 rounded-2xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0">
+                                ${svgIcon(meta.icon, 'w-4 h-4')}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(item.note)}</p>
+                                <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                                    <span class="font-semibold ${meta.text}">${item.category}</span>
+                                    <span>•</span>
+                                    <span class="font-mono tabular-nums">${item.date}</span>
+                                    <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-mono text-[10px] font-semibold">${item.currency}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="daily-disp-${item.id}" type="button" onclick="startEditDaily('${item.id}')" title="点击修改金额或币种"
+                                class="text-sm sm:text-base font-mono font-extrabold text-slate-900 hover:text-emerald-600 px-2 py-1 rounded-xl hover:bg-emerald-50/70 transition-colors tabular-nums">
+                                ${formatWithCurrency(item.amount, item.currency)}
+                            </button>
+
+                            <div id="daily-edit-${item.id}" class="hidden items-center gap-1 bg-white border-2 border-emerald-500 rounded-xl px-1.5 py-0.5 shadow-sm">
+                                <select id="daily-curr-${item.id}" class="text-xs font-bold text-emerald-700 bg-transparent focus:outline-none cursor-pointer">
+                                    ${currOptions}
+                                </select>
+                                <input type="number" id="daily-inp-${item.id}" value="${item.amount}" step="0.01" min="0.01"
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();commitEditDaily('${item.id}');} else if(event.key==='Escape'){renderAll();}"
+                                    class="w-20 text-right text-xs sm:text-sm font-mono font-bold tabular-nums text-slate-900 focus:outline-none">
+                                <button type="button" onclick="commitEditDaily('${item.id}')" class="p-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+                                    ${svgIcon('check', 'w-3 h-3', 2.5)}
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="deleteDailyExpense('${item.id}')" title="删除消费记录"
+                                class="p-1.5 rounded-xl text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors opacity-80 sm:opacity-0 sm:group-hover:opacity-100">
+                                ${svgIcon('trash', 'w-4 h-4')}
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 7. 旅行专项账本交互与渲染
+        // ==========================================
+        function getActiveTrip() {
+            if (!appState.trips || appState.trips.length === 0) return null;
+            let trip = appState.trips.find(t => t.id === appState.activeTripId);
+            if (!trip) {
+                trip = appState.trips[0];
+                appState.activeTripId = trip.id;
+            }
+            return trip;
+        }
+
+        function openTripById(tripId) {
+            appState.activeTripId = tripId;
+            appState.activeView = 'travel';
+            appState.tripCategoryFilter = 'ALL';
+            saveState();
+            renderAll();
+        }
+
+        function openNewTripModal() {
+            const modal = document.getElementById('newTripModal');
+            document.getElementById('newTripStartDate').value = CURRENT_REAL_DATE;
+            document.getElementById('newTripEndDate').value = CURRENT_REAL_DATE;
+            document.getElementById('newTripDefaultCurrency').value = 'CAD';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewTripModal() {
+            const modal = document.getElementById('newTripModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('createTripForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const emoji = document.getElementById('newTripEmoji').value;
+            const name = document.getElementById('newTripName').value.trim();
+            const destination = document.getElementById('newTripDestination').value.trim();
+            const startDate = document.getElementById('newTripStartDate').value;
+            const endDate = document.getElementById('newTripEndDate').value;
+            const defaultCurrency = document.getElementById('newTripDefaultCurrency').value;
+
+            if (!name || !startDate || !endDate) return;
+
+            const newTrip = {
+                id: 'trip_' + uid(),
+                emoji,
+                name,
+                destination,
+                startDate,
+                endDate: endDate < startDate ? startDate : endDate,
+                defaultCurrency,
+                expenses: []
+            };
+
+            appState.trips.unshift(newTrip);
+            appState.activeTripId = newTrip.id;
+            appState.tripCategoryFilter = 'ALL';
+            appState.tripChartCurrencyMode = 'AUTO';
+
+            document.getElementById('newTripName').value = '';
+            document.getElementById('newTripDestination').value = '';
+            closeNewTripModal();
+            saveState();
+            renderAll();
+            showToast(`已创建旅行账本「${emoji} ${name}」`);
+        });
+
+        function deleteCurrentTrip() {
+            const trip = getActiveTrip();
+            if (!trip) return;
+            const idx = appState.trips.findIndex(t => t.id === trip.id);
+            if (idx > -1) {
+                const removed = appState.trips.splice(idx, 1)[0];
+                appState.activeTripId = appState.trips[0]?.id || null;
+                saveState();
+                renderAll();
+                showToast(`已删除旅行账本「${removed.name}」`, 'info');
+            }
+        }
+
+        document.getElementById('addTripExpenseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const trip = getActiveTrip();
+            if (!trip) return;
+
+            const dateVal = document.getElementById('tripExpDate').value;
+            const catVal = document.getElementById('tripExpCategory').value;
+            const currVal = document.getElementById('tripExpCurrency').value;
+            const amtVal = parseFloat(document.getElementById('tripExpAmount').value);
+            const noteVal = document.getElementById('tripExpNote').value.trim();
+
+            if (!dateVal || isNaN(amtVal) || amtVal <= 0) return;
+
+            const rounded = Math.round(amtVal * 100) / 100;
+            trip.expenses.unshift({
+                id: uid(),
+                date: dateVal,
+                category: catVal,
+                currency: currVal,
+                amount: rounded,
+                note: noteVal || catVal
+            });
+
+            trip.defaultCurrency = currVal;
+            document.getElementById('tripExpAmount').value = '';
+            document.getElementById('tripExpNote').value = '';
+            saveState();
+            renderAll();
+            showToast(`已记入行程：${catVal} ${formatWithCurrency(rounded, currVal)}`);
+        });
+
+        function deleteTripExpense(expId) {
+            const trip = getActiveTrip();
+            if (!trip) return;
+            const idx = trip.expenses.findIndex(e => e.id === expId);
+            if (idx > -1) {
+                trip.expenses.splice(idx, 1);
+                saveState();
+                renderAll();
+                showToast('已删除该笔旅行消费', 'info');
+            }
+        }
+
+        function startEditTripExp(id) {
+            const disp = document.getElementById(`texp-disp-${id}`);
+            const edit = document.getElementById(`texp-edit-${id}`);
+            const inp = document.getElementById(`texp-inp-${id}`);
+            if (!disp || !edit || !inp) return;
+            disp.classList.add('hidden');
+            edit.classList.remove('hidden');
+            edit.classList.add('flex');
+            inp.focus();
+            inp.select();
+        }
+
+        function commitEditTripExp(id) {
+            const trip = getActiveTrip();
+            if (!trip) return;
+            const currEl = document.getElementById(`texp-curr-${id}`);
+            const inpEl = document.getElementById(`texp-inp-${id}`);
+            if (!currEl || !inpEl) return;
+
+            const newCurr = currEl.value;
+            const newVal = parseFloat(inpEl.value);
+            const item = trip.expenses.find(e => e.id === id);
+            if (item && !isNaN(newVal) && newVal > 0) {
+                const rounded = Math.round(newVal * 100) / 100;
+                if (item.amount !== rounded || item.currency !== newCurr) {
+                    item.amount = rounded;
+                    item.currency = newCurr;
+                    saveState();
+                    showToast(`已更新旅行消费为 ${formatWithCurrency(rounded, newCurr)}`);
+                }
+            }
+            renderAll();
+        }
+
+        document.getElementById('tripCatFilterBar').addEventListener('click', (e) => {
+            const btn = e.target.closest('.t-cat-pill');
+            if (!btn) return;
+            appState.tripCategoryFilter = btn.dataset.cat;
+
+            document.querySelectorAll('.t-cat-pill').forEach(p => {
+                p.classList.remove('bg-slate-900', 'text-white', 'active');
+                p.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            btn.classList.remove('bg-slate-100', 'text-slate-600');
+            btn.classList.add('bg-slate-900', 'text-white', 'active');
+
+            renderTripExpenseList();
+        });
+
+        document.getElementById('tripChartCurrencyMode').addEventListener('change', (e) => {
+            appState.tripChartCurrencyMode = e.target.value;
+            renderTripCharts();
+        });
+
+        function renderTravelView() {
+            const selectorContainer = document.getElementById('tripSelectorList');
+            const workspace = document.getElementById('activeTripWorkspace');
+
+            syncTripListCollapseUI();
+
+            if (!appState.trips || appState.trips.length === 0) {
+                selectorContainer.innerHTML = `
+                    <div class="col-span-full text-center py-8 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60">
+                        <p class="text-xs font-semibold text-slate-600">还没有创建任何旅行专项账本</p>
+                        <p class="text-[11px] text-slate-400 mt-1">点击右上角“+ 新建旅行”开始记录您的下一次精彩旅程</p>
+                    </div>`;
+                workspace.classList.add('hidden');
+                return;
+            }
+
+            workspace.classList.remove('hidden');
+            const activeTrip = getActiveTrip();
+
+            selectorContainer.innerHTML = appState.trips.map(t => {
+                const isSelected = t.id === activeTrip.id;
+                const groups = groupTotalsByCurrency(t.expenses);
+                const summaryStr = groups.length
+                    ? groups.map(g => formatWithCurrency(g.total, g.code)).join(' + ')
+                    : formatWithCurrency(0, t.defaultCurrency || 'CAD');
+
+                return `
+                    <button type="button" onclick="openTripById('${t.id}')"
+                        class="text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-2.5 ${isSelected ? 'bg-indigo-50/70 border-indigo-500 ring-2 ring-indigo-500/15 shadow-2xs' : 'bg-slate-50/70 border-slate-200/80 hover:bg-white hover:border-slate-300'}">
+                        <div class="flex items-start justify-between gap-2 w-full">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-xl shrink-0">${escapeHTML(t.emoji || '✈️')}</span>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHTML(t.name)}</p>
+                                    <p class="text-[11px] font-mono text-slate-500 mt-0.5 tabular-nums">${t.startDate} ~ ${t.endDate}${t.destination ? ' · ' + escapeHTML(t.destination) : ''}</p>
+                                </div>
+                            </div>
+                            ${isSelected ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">当前查看</span>` : ''}
+                        </div>
+                        <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between w-full text-xs">
+                            <span class="font-mono font-extrabold text-slate-900 truncate tabular-nums">${summaryStr}</span>
+                            <span class="text-[11px] text-slate-500 shrink-0 ml-2">${t.expenses.length} 笔</span>
+                        </div>
+                    </button>`;
+            }).join('');
+
+            const expDateInput = document.getElementById('tripExpDate');
+            if (!expDateInput.value || expDateInput.value < activeTrip.startDate || expDateInput.value > activeTrip.endDate) {
+                expDateInput.value = activeTrip.startDate;
+            }
+            document.getElementById('tripExpCurrency').value = activeTrip.defaultCurrency || 'CAD';
+
+            const allGroups = groupTotalsByCurrency(activeTrip.expenses);
+            const coreItems = activeTrip.expenses.filter(e => e.category === '机票交通' || e.category === '酒店住宿');
+            const playItems = activeTrip.expenses.filter(e => e.category !== '机票交通' && e.category !== '酒店住宿');
+
+            const coreGroups = groupTotalsByCurrency(coreItems);
+            const playGroups = groupTotalsByCurrency(playItems);
+
+            document.getElementById('tripHeroTitle').textContent = `${activeTrip.emoji || '✈️'} ${activeTrip.name}`;
+            document.getElementById('tripCurrencyCountBadge').textContent = `${Math.max(1, allGroups.length)} 种货币`;
+            document.getElementById('kpiTripTotalGroup').innerHTML = renderCurrencyGroupHTML(allGroups, true);
+            renderRefTotalLine('kpiTripTotalRef', activeTrip.expenses, allGroups);
+            document.getElementById('kpiTripMetaText').textContent = `${activeTrip.startDate} ~ ${activeTrip.endDate}${activeTrip.destination ? ' · ' + activeTrip.destination : ''}`;
+            document.getElementById('kpiTripCountText').textContent = `共 ${activeTrip.expenses.length} 笔消费`;
+
+            document.getElementById('kpiTripCoreGroup').innerHTML = renderCurrencyGroupHTML(coreGroups, false);
+            renderRefTotalLine('kpiTripCoreRef', coreItems, coreGroups);
+            const transitCnt = activeTrip.expenses.filter(e => e.category === '机票交通').length;
+            const hotelCnt = activeTrip.expenses.filter(e => e.category === '酒店住宿').length;
+            document.getElementById('kpiTripCoreCount').textContent = `交通 ${transitCnt} 笔 · 住宿 ${hotelCnt} 笔`;
+
+            document.getElementById('kpiTripPlayGroup').innerHTML = renderCurrencyGroupHTML(playGroups, false);
+            renderRefTotalLine('kpiTripPlayRef', playItems, playGroups);
+            document.getElementById('kpiTripPlayCount').textContent = `共 ${playItems.length} 笔体验消费`;
+
+            const d1 = new Date(activeTrip.startDate);
+            const d2 = new Date(activeTrip.endDate);
+            const days = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+            document.getElementById('kpiTripDaysBadge').textContent = `共 ${days} 天行程`;
+
+            renderTripExpenseList();
+            renderTripCharts();
+        }
+
+        function renderTripExpenseList() {
+            const container = document.getElementById('tripExpenseList');
+            const badgesBox = document.getElementById('tripFilteredBadges');
+            const trip = getActiveTrip();
+            if (!trip) return;
+
+            const sorted = [...trip.expenses].sort((a, b) => b.date.localeCompare(a.date));
+            const filtered = appState.tripCategoryFilter === 'ALL'
+                ? sorted
+                : sorted.filter(e => e.category === appState.tripCategoryFilter);
+
+            const fGroups = groupTotalsByCurrency(filtered);
+            badgesBox.innerHTML = fGroups.length
+                ? fGroups.map(g => `<span class="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/60 tabular-nums">${formatWithCurrency(g.total, g.code)}</span>`).join('')
+                : `<span class="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500">合计: 0</span>`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
+                        <div class="text-slate-300 mx-auto mb-2 flex justify-center">${svgIcon('compass', 'w-8 h-8')}</div>
+                        <p class="text-xs font-medium text-slate-500">当前筛选下暂无旅行消费记录</p>
+                        <p class="text-[11px] text-slate-400 mt-1">在上方表单添加机票、酒店或当地美食购物开销</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const meta = TRAVEL_CAT_META[item.category] || TRAVEL_CAT_META['其他杂费'];
+                const currOptions = CURRENCY_LIST.map(c =>
+                    `<option value="${c.code}" ${c.code === item.currency ? 'selected' : ''}>${c.symbol}</option>`
+                ).join('');
+
+                return `
+                    <div class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-300 hover:shadow-2xs transition-all">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="w-10 h-10 rounded-2xl ${meta.bg} ${meta.text} flex items-center justify-center shrink-0">
+                                ${svgIcon(meta.icon, 'w-4 h-4')}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHTML(item.note)}</p>
+                                <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                                    <span class="font-semibold ${meta.text}">${item.category}</span>
+                                    <span>•</span>
+                                    <span class="font-mono tabular-nums">${item.date}</span>
+                                    <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-mono text-[10px] font-semibold">${item.currency}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="texp-disp-${item.id}" type="button" onclick="startEditTripExp('${item.id}')" title="点击修改金额或币种"
+                                class="text-sm sm:text-base font-mono font-extrabold text-slate-900 hover:text-indigo-600 px-2 py-1 rounded-xl hover:bg-indigo-50/70 transition-colors tabular-nums">
+                                ${formatWithCurrency(item.amount, item.currency)}
+                            </button>
+
+                            <div id="texp-edit-${item.id}" class="hidden items-center gap-1 bg-white border-2 border-indigo-500 rounded-xl px-1.5 py-0.5 shadow-sm">
+                                <select id="texp-curr-${item.id}" class="text-xs font-bold text-indigo-700 bg-transparent focus:outline-none cursor-pointer">
+                                    ${currOptions}
+                                </select>
+                                <input type="number" id="texp-inp-${item.id}" value="${item.amount}" step="0.01" min="0.01"
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();commitEditTripExp('${item.id}');} else if(event.key==='Escape'){renderAll();}"
+                                    class="w-20 text-right text-xs sm:text-sm font-mono font-bold tabular-nums text-slate-900 focus:outline-none">
+                                <button type="button" onclick="commitEditTripExp('${item.id}')" class="p-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                                    ${svgIcon('check', 'w-3 h-3', 2.5)}
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="deleteTripExpense('${item.id}')" title="删除记录"
+                                class="p-1.5 rounded-xl text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors opacity-80 sm:opacity-0 sm:group-hover:opacity-100">
+                                ${svgIcon('trash', 'w-4 h-4')}
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 8. Chart.js 图表渲染 (带离线/失败兜底)
+        // ==========================================
+        function showChartFallback(wrapperId, canvasId, overlayId, message) {
+            const wrapper = document.getElementById(wrapperId);
+            if (!wrapper) return;
+            const canvas = document.getElementById(canvasId);
+            if (canvas) canvas.classList.add('hidden');
+            const overlay = document.getElementById(overlayId);
+            if (overlay) overlay.classList.add('hidden');
+
+            let fb = wrapper.querySelector('.chart-fallback-box');
+            if (!fb) {
+                fb = document.createElement('div');
+                fb.className = 'chart-fallback-box w-full h-full flex items-center justify-center text-xs text-slate-400 bg-slate-50/80 rounded-2xl border border-dashed border-slate-200 p-4 text-center';
+                wrapper.appendChild(fb);
+            }
+            fb.textContent = message;
+        }
+
+        function renderMonthlyCharts() {
+            if (typeof Chart === 'undefined') {
+                showChartFallback('monthlyDonutWrapper', 'monthlyDoughnutChart', 'monthlyDonutCenterOverlay', '图表组件 (Chart.js) 未能加载，请检查网络或刷新页面');
+                showChartFallback('monthlyTrendWrapper', 'monthlyTrendBarChart', null, '图表组件 (Chart.js) 未能加载，请检查网络或刷新页面');
+                return;
+            }
+
+            const data = ensureMonthData(appState.currentMonth);
+            const allItems = [...data.fixedExpenses, ...data.dailyExpenses];
+            const groups = groupTotalsByCurrency(allItems);
+            const presentCodes = groups.map(g => g.code);
+            const baseCurr = appState.fxSettings.baseCurrency || 'CAD';
+
+            const modeSelect = document.getElementById('monthlyChartCurrencyMode');
+            const options = [];
+            presentCodes.forEach(code => {
+                const info = getCurrencyInfo(code);
+                options.push({ value: code, label: `仅看 ${info.symbol} (${code})` });
+            });
+            if (presentCodes.length === 0) {
+                options.push({ value: 'CAD', label: '仅看 CA$ (CAD)' });
+            }
+            options.push({ value: 'REF', label: `折算参考 (${getCurrencyInfo(baseCurr).symbol})` });
+
+            modeSelect.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+
+            let activeMode = appState.monthlyChartCurrencyMode;
+            if (activeMode === 'AUTO' || (activeMode !== 'REF' && !presentCodes.includes(activeMode))) {
+                activeMode = presentCodes[0] || 'CAD';
+                appState.monthlyChartCurrencyMode = activeMode;
+            }
+            modeSelect.value = activeMode;
+
+            const isRefMode = activeMode === 'REF';
+            const displayCurrCode = isRefMode ? baseCurr : activeMode;
+
+            const evalItemVal = (item) => {
+                if (isRefMode) return convertToBaseCurrency(item.amount, item.currency || 'CAD');
+                return (item.currency || 'CAD') === activeMode ? Number(item.amount || 0) : 0;
+            };
+
+            const catMap = {
+                '固定支出': data.fixedExpenses.reduce((s, i) => s + evalItemVal(i), 0),
+                '餐饮美食': 0,
+                '交通出行': 0,
+                '购物消费': 0,
+                '居家日用': 0,
+                '休闲娱乐': 0,
+                '医疗健康': 0
+            };
+
+            data.dailyExpenses.forEach(d => {
+                const v = evalItemVal(d);
+                if (catMap[d.category] !== undefined) catMap[d.category] += v;
+                else catMap['居家日用'] += v;
+            });
+
+            const labels = [];
+            const values = [];
+            const colors = [];
+            Object.keys(catMap).forEach(k => {
+                if (catMap[k] > 0) {
+                    labels.push(k);
+                    values.push(Number(catMap[k].toFixed(2)));
+                    colors.push(MONTHLY_CAT_META[k].color);
+                }
+            });
+
+            const donutSum = values.reduce((a, b) => a + b, 0);
+            document.getElementById('monthlyDonutSubLabel').textContent = isRefMode ? `折算参考 (${displayCurrCode})` : `${displayCurrCode} 合计`;
+            document.getElementById('monthlyDonutCenterVal').textContent = formatWithCurrency(donutSum, displayCurrCode);
+
+            const donutCtx = document.getElementById('monthlyDoughnutChart').getContext('2d');
+            if (monthlyDonutChart) monthlyDonutChart.destroy();
+
+            monthlyDonutChart = new Chart(donutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.length ? labels : ['暂无该币种支出'],
+                    datasets: [{
+                        data: values.length ? values : [1],
+                        backgroundColor: colors.length ? colors : ['#E2E8F0'],
+                        borderWidth: 3,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 14,
+                                font: { family: 'Inter, "Noto Sans SC", sans-serif', size: 11, weight: '600' },
+                                color: '#475569'
+                            }
+                        },
+                        tooltip: {
+                            enabled: values.length > 0,
+                            backgroundColor: '#0F172A',
+                            padding: 12,
+                            cornerRadius: 12,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const v = ctx.raw;
+                                    const pct = donutSum > 0 ? ((v / donutSum) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${formatWithCurrency(v, displayCurrCode)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const months6 = [];
+            for (let i = 5; i >= 0; i--) months6.push(offsetMonth(appState.currentMonth, -i));
+
+            const barLabels = months6.map(m => `${parseInt(m.split('-')[1], 10)}月`);
+            const fixedSeries = [];
+            const dailySeries = [];
+
+            months6.forEach(m => {
+                const mObj = appState.months[m];
+                if (mObj) {
+                    fixedSeries.push(Number(mObj.fixedExpenses.reduce((s, x) => s + evalItemVal(x), 0).toFixed(2)));
+                    dailySeries.push(Number(mObj.dailyExpenses.reduce((s, x) => s + evalItemVal(x), 0).toFixed(2)));
+                } else {
+                    fixedSeries.push(0);
+                    dailySeries.push(0);
+                }
+            });
+
+            document.getElementById('monthlyTrendSubtitle').textContent = isRefMode
+                ? `全部币种按参考汇率折算为 ${displayCurrCode} 对比`
+                : `仅统计 ${getCurrencyInfo(displayCurrCode).label} 支出走势`;
+
+            const sym = getCurrencyInfo(displayCurrCode).symbol;
+            const trendCtx = document.getElementById('monthlyTrendBarChart').getContext('2d');
+            if (monthlyTrendChart) monthlyTrendChart.destroy();
+
+            monthlyTrendChart = new Chart(trendCtx, {
+                type: 'bar',
+                data: {
+                    labels: barLabels,
+                    datasets: [
+                        {
+                            label: '固定支出',
+                            data: fixedSeries,
+                            backgroundColor: '#6366F1',
+                            borderRadius: { bottomLeft: 6, bottomRight: 6 },
+                            barPercentage: 0.48
+                        },
+                        {
+                            label: '日常消费',
+                            data: dailySeries,
+                            backgroundColor: '#10B981',
+                            borderRadius: { topLeft: 6, topRight: 6 },
+                            barPercentage: 0.48
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter, "Noto Sans SC", sans-serif', size: 12, weight: '600' }, color: '#64748B' }
+                        },
+                        y: {
+                            stacked: true,
+                            border: { display: false },
+                            grid: { color: '#F1F5F9' },
+                            ticks: {
+                                font: { family: '"JetBrains Mono", monospace', size: 11 },
+                                color: '#94A3B8',
+                                callback: (v) => sym + v
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            padding: 12,
+                            cornerRadius: 12,
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${formatWithCurrency(ctx.raw, displayCurrCode)}`,
+                                footer: (items) => {
+                                    const sum = items.reduce((acc, i) => acc + i.raw, 0);
+                                    return `月度合计: ${formatWithCurrency(sum, displayCurrCode)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTripCharts() {
+            if (typeof Chart === 'undefined') {
+                showChartFallback('tripDonutWrapper', 'tripDoughnutChart', 'tripDonutCenterOverlay', '图表组件 (Chart.js) 未能加载');
+                showChartFallback('tripDailyBarWrapper', 'tripDailyBarChart', null, '图表组件 (Chart.js) 未能加载');
+                return;
+            }
+
+            const trip = getActiveTrip();
+            if (!trip) return;
+
+            const groups = groupTotalsByCurrency(trip.expenses);
+            const presentCodes = groups.map(g => g.code);
+            const baseCurr = appState.fxSettings.baseCurrency || 'CAD';
+
+            const modeSelect = document.getElementById('tripChartCurrencyMode');
+            const options = [];
+            presentCodes.forEach(code => {
+                const info = getCurrencyInfo(code);
+                options.push({ value: code, label: `仅看 ${info.symbol} (${code})` });
+            });
+            if (presentCodes.length === 0) {
+                const def = trip.defaultCurrency || 'CAD';
+                options.push({ value: def, label: `仅看 ${getCurrencyInfo(def).symbol} (${def})` });
+            }
+            options.push({ value: 'REF', label: `折算参考 (${getCurrencyInfo(baseCurr).symbol})` });
+
+            modeSelect.innerHTML = options.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+
+            let activeMode = appState.tripChartCurrencyMode;
+            if (activeMode === 'AUTO' || (activeMode !== 'REF' && !presentCodes.includes(activeMode))) {
+                activeMode = presentCodes[0] || trip.defaultCurrency || 'CAD';
+                appState.tripChartCurrencyMode = activeMode;
+            }
+            modeSelect.value = activeMode;
+
+            const isRefMode = activeMode === 'REF';
+            const displayCurrCode = isRefMode ? baseCurr : activeMode;
+
+            const evalVal = (item) => {
+                if (isRefMode) return convertToBaseCurrency(item.amount, item.currency || 'CAD');
+                return (item.currency || 'CAD') === activeMode ? Number(item.amount || 0) : 0;
+            };
+
+            const catTotals = {};
+            Object.keys(TRAVEL_CAT_META).forEach(k => catTotals[k] = 0);
+            trip.expenses.forEach(e => {
+                const v = evalVal(e);
+                if (catTotals[e.category] !== undefined) catTotals[e.category] += v;
+                else catTotals['其他杂费'] += v;
+            });
+
+            const labels = [];
+            const values = [];
+            const colors = [];
+            Object.keys(catTotals).forEach(k => {
+                if (catTotals[k] > 0) {
+                    labels.push(k);
+                    values.push(Number(catTotals[k].toFixed(2)));
+                    colors.push(TRAVEL_CAT_META[k].color);
+                }
+            });
+
+            const donutTotal = values.reduce((a, b) => a + b, 0);
+            document.getElementById('tripDonutSubLabel').textContent = isRefMode ? `折算参考 (${displayCurrCode})` : `${displayCurrCode} 合计`;
+            document.getElementById('tripDonutCenterVal').textContent = formatWithCurrency(donutTotal, displayCurrCode);
+
+            const dCtx = document.getElementById('tripDoughnutChart').getContext('2d');
+            if (tripDonutChart) tripDonutChart.destroy();
+
+            tripDonutChart = new Chart(dCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.length ? labels : ['暂无该币种记录'],
+                    datasets: [{
+                        data: values.length ? values : [1],
+                        backgroundColor: colors.length ? colors : ['#E2E8F0'],
+                        borderWidth: 3,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                boxWidth: 6,
+                                padding: 12,
+                                font: { family: 'Inter, "Noto Sans SC", sans-serif', size: 11, weight: '600' },
+                                color: '#475569'
+                            }
+                        },
+                        tooltip: {
+                            enabled: values.length > 0,
+                            backgroundColor: '#0F172A',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const v = ctx.raw;
+                                    const pct = donutTotal > 0 ? ((v / donutTotal) * 100).toFixed(1) : 0;
+                                    return ` ${ctx.label}: ${formatWithCurrency(v, displayCurrCode)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const dateMap = {};
+            trip.expenses.forEach(e => {
+                const v = evalVal(e);
+                dateMap[e.date] = (dateMap[e.date] || 0) + v;
+            });
+            const sortedDates = Object.keys(dateMap).sort();
+            const dayLabels = sortedDates.map(d => d.slice(5));
+            const dayVals = sortedDates.map(d => Number(dateMap[d].toFixed(2)));
+
+            document.getElementById('tripDailyBarSubtitle').textContent = isRefMode
+                ? `全部币种按参考汇率折算 (${displayCurrCode})`
+                : `仅显示 ${getCurrencyInfo(displayCurrCode).label} 每日开销`;
+
+            const sym = getCurrencyInfo(displayCurrCode).symbol;
+            const bCtx = document.getElementById('tripDailyBarChart').getContext('2d');
+            if (tripDailyBarChart) tripDailyBarChart.destroy();
+
+            tripDailyBarChart = new Chart(bCtx, {
+                type: 'bar',
+                data: {
+                    labels: dayLabels.length ? dayLabels : ['暂无日期'],
+                    datasets: [{
+                        label: '当日花费',
+                        data: dayVals.length ? dayVals : [0],
+                        backgroundColor: '#4F46E5',
+                        borderRadius: 6,
+                        barPercentage: 0.45
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: '"JetBrains Mono", monospace', size: 11 }, color: '#64748B' }
+                        },
+                        y: {
+                            border: { display: false },
+                            grid: { color: '#F1F5F9' },
+                            ticks: {
+                                font: { family: '"JetBrains Mono", monospace', size: 10 },
+                                color: '#94A3B8',
+                                callback: (v) => sym + v
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => ` 当日消费: ${formatWithCurrency(ctx.raw, displayCurrCode)}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 9. 全局统一渲染分发与导出/导入/重置
+        // ==========================================
+        function renderAll() {
+            const mBtn = document.getElementById('tabMonthlyBtn');
+            const tBtn = document.getElementById('tabTravelBtn');
+            const mSection = document.getElementById('monthlyViewSection');
+            const tSection = document.getElementById('travelViewSection');
+
+            document.getElementById('navTripCountBadge').textContent = appState.trips.length;
+
+            if (appState.activeView === 'monthly') {
+                mBtn.className = 'flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-2xs';
+                tBtn.className = 'flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                mSection.classList.remove('hidden');
+                tSection.classList.add('hidden');
+                renderMonthlyView();
+            } else {
+                tBtn.className = 'flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-2xs';
+                mBtn.className = 'flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                tSection.classList.remove('hidden');
+                mSection.classList.add('hidden');
+                renderTravelView();
+            }
+        }
+
+        function exportCurrentCSV() {
+            if (appState.activeView === 'monthly') {
+                const m = appState.currentMonth;
+                const data = ensureMonthData(m);
+                const rows = [['月份', '支出类型', '分类/项目名称', '日期', '币种', '金额', '状态/备注']];
+
+                data.fixedExpenses.forEach(f => {
+                    const info = getCurrencyInfo(f.currency);
+                    rows.push([
+                        m,
+                        '固定支出',
+                        `"${f.name.replace(/"/g, '""')}"`,
+                        `${m}-01`,
+                        f.currency,
+                        f.amount.toFixed(info.decimals),
+                        f.paid ? '已支付' : '待支付'
+                    ]);
+                });
+
+                data.dailyExpenses.forEach(d => {
+                    const info = getCurrencyInfo(d.currency);
+                    rows.push([
+                        m,
+                        '日常消费',
+                        d.category,
+                        d.date,
+                        d.currency,
+                        d.amount.toFixed(info.decimals),
+                        `"${d.note.replace(/"/g, '""')}"`
+                    ]);
+                });
+
+                const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+                downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `PulseExpense_月度账单_${m}.csv`);
+                showToast(`已导出 ${formatMonthCN(m)} 多币种 CSV 账单`);
+            } else {
+                const trip = getActiveTrip();
+                if (!trip) return;
+                const rows = [['旅行名称', '日期', '消费分类', '币种', '金额', '备注']];
+                trip.expenses.forEach(e => {
+                    const info = getCurrencyInfo(e.currency);
+                    rows.push([
+                        `"${trip.name.replace(/"/g, '""')}"`,
+                        e.date,
+                        e.category,
+                        e.currency,
+                        e.amount.toFixed(info.decimals),
+                        `"${e.note.replace(/"/g, '""')}"`
+                    ]);
+                });
+                const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+                downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `PulseExpense_旅行账本_${trip.name}.csv`);
+                showToast(`已导出「${trip.name}」CSV 账单`);
+            }
+        }
+
+        function exportJSONBackup() {
+            const payload = JSON.stringify({
+                version: 4,
+                exportedAt: new Date().toISOString(),
+                months: appState.months,
+                trips: appState.trips,
+                fxSettings: appState.fxSettings
+            }, null, 2);
+            downloadBlob(new Blob([payload], { type: 'application/json' }), `PulseExpense_全量备份_${CURRENT_REAL_DATE}.json`);
+            closeDataModal();
+            showToast('已导出全量 JSON 备份文件');
+        }
+
+        function handleImportJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && (parsed.months || parsed.trips)) {
+                        if (parsed.months) appState.months = parsed.months;
+                        if (Array.isArray(parsed.trips)) {
+                            appState.trips = parsed.trips;
+                            appState.activeTripId = parsed.trips[0]?.id || null;
+                        }
+                        if (parsed.fxSettings) {
+                            appState.fxSettings = { ...appState.fxSettings, ...parsed.fxSettings };
+                        }
+                        saveState();
+                        syncFxDrawerUI();
+                        closeDataModal();
+                        renderAll();
+                        showToast('成功导入 JSON 备份数据');
+                    } else {
+                        showToast('无效的备份文件格式', 'error');
+                    }
+                } catch (err) {
+                    showToast('解析 JSON 文件失败', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function openDataModal() {
+            const modal = document.getElementById('dataModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDataModal() {
+            const modal = document.getElementById('dataModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function restoreDemoData() {
+            const seed = createSeedData();
+            appState.months = seed.months;
+            appState.trips = seed.trips;
+            appState.activeTripId = seed.activeTripId;
+            appState.currentMonth = CURRENT_REAL_MONTH;
+            appState.monthlyChartCurrencyMode = 'AUTO';
+            appState.tripChartCurrencyMode = 'AUTO';
+            saveState();
+            closeDataModal();
+            renderAll();
+            showToast('已恢复默认多币种示例账单');
+        }
+
+        function clearAllData() {
+            appState.months = {};
+            appState.trips = [];
+            appState.activeTripId = null;
+            appState.tripListCollapsed = false;
+            appState.currentMonth = CURRENT_REAL_MONTH;
+            ensureMonthData(CURRENT_REAL_MONTH);
+            saveState();
+            closeDataModal();
+            renderAll();
+            showToast('已清空所有月度与旅行账本数据', 'info');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            hydrateStaticIcons();
+            populateCurrencySelects();
+            loadState();
+            syncFxDrawerUI();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
