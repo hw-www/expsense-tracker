@@ -269,7 +269,918 @@
       background: #CBD5E1;
       border-radius: 9999px;
     }
+  
+      /* Compact, touch-friendly forms and modal sizing */
+      #monthlyDateInput,#monthlyTimeInput,#travelDateInput,#travelTimeInput,
+      #qlMonthlyDate,#qlMonthlyTime,#qlTravelDate,#qlTravelTime,
+      #modalMonthlyDate,#modalMonthlyTime,#modalMonthlyTimePreset,
+      #modalTravelDate,#modalTravelTime,#modalTravelTimePreset {height:42px;min-height:42px;box-sizing:border-box;}
+      #monthlyCategoryInput,#travelCategorySelect,#qlMonthlyCategory,#qlTravelCategory,
+      #modalMonthlyCategory,#modalTravelCategory {min-height:46px;padding-top:11px;padding-bottom:11px;}
+      #modalEditTripStartDate,#modalEditTripEndDate,#modalEditTripCurrency,#modalEditTripRate,
+      #newTripStartDateInput,#newTripEndDateInput,#newTripLocalCurrency,#newTripRateInput {height:44px;min-height:44px;box-sizing:border-box;}
+      [id$="Modal"].modal-backdrop, #fxDrawerPanel.modal-backdrop {padding:10px;}
+      [id$="Modal"].modal-backdrop > .bento-card, #fxDrawerPanel.modal-backdrop > .bento-card {
+        max-height:min(82dvh,690px);overflow-y:auto;overscroll-behavior:contain;
+        padding:14px 16px;scrollbar-width:thin;
+      }
+      @media(max-width:639px){
+        [id$="Modal"].modal-backdrop > .bento-card,#fxDrawerPanel.modal-backdrop > .bento-card {max-height:78dvh;padding:12px 14px;}
+        [id$="Modal"] form {row-gap:10px;}
+      }
+
+/* Unified touch controls, with no horizontal overflow */
+input[type="date"],input[type="time"],select:not(.currency-combo-select) {height:44px;min-height:44px;box-sizing:border-box;min-width:0;max-width:100%;}
+input[type="date"],input[type="time"]{width:100%;}
+form .grid,form .flex{min-width:0;} form .grid > *,form .flex > *{min-width:0;}
+#fixedEditModalForm .fixed-edit-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;width:100%;}
+#fixedEditModalForm .fixed-edit-fields>*{min-width:0;overflow:hidden;}
+#fixedEditModalForm .fixed-edit-fields label{font-size:10px;}
+@media(max-width:370px){#fixedEditModalForm .fixed-edit-fields{grid-template-columns:repeat(2,minmax(0,1fr));}#fixedEditModalForm .fixed-edit-fields>*:last-child{grid-column:1/-1;}}
+.ledger-currency-legend{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.ledger-currency-legend button{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;}
+.ledger-currency-legend button[aria-pressed="true"]{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8;}
+.ledger-manager-backdrop{position:fixed;inset:0;z-index:110;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:12px;}
+.ledger-manager-panel{background:white;border-radius:18px;padding:16px;width:100%;max-width:520px;max-height:78dvh;overflow:auto;}
+#monthlyUnifiedCurrencyFilter,#travelUnifiedCurrencyFilter,[id*="UnifiedConvertToHeader"]{min-height:44px!important;height:44px!important;box-sizing:border-box;}
+
+/* Keep the original currency-and-amount pill compact: do not force its inner controls to 44px. */
+.currency-amount-combo {height:44px!important;min-height:44px!important;box-sizing:border-box!important;padding:3px 4px!important;min-width:0;}
+.currency-amount-combo .currency-combo-select {height:34px!important;min-height:0!important;max-height:34px!important;padding-top:5px!important;padding-bottom:5px!important;line-height:20px!important;box-sizing:border-box!important;}
+.currency-amount-combo .currency-combo-input {height:34px!important;min-height:0!important;max-height:34px!important;padding-top:4px!important;padding-bottom:4px!important;line-height:24px!important;box-sizing:border-box!important;}
+.ledger-manager-panel {font-family:inherit;color:#0f172a;background:#fff;border:1px solid #e2e8f0;border-radius:22px;box-shadow:0 20px 60px #0f172a30;padding:18px;}
+.ledger-manager-panel h3 {font-size:16px;font-weight:800;letter-spacing:-.02em;}
+.ledger-manager-panel label {font-size:11px;font-weight:700;color:#475569;margin-bottom:5px;}
+.ledger-manager-panel input:not([type="hidden"]),.ledger-manager-panel select {height:42px!important;min-height:42px!important;border:1px solid #dce5f2!important;border-radius:14px!important;background:#fff!important;font:600 13px inherit;padding:0 12px!important;outline:none;box-shadow:none;}
+.ledger-manager-panel input:focus,.ledger-manager-panel select:focus {border-color:var(--page-accent-hex,#0d9488)!important;box-shadow:0 0 0 3px #0d948820!important;}
+.ledger-manager-panel button {font-family:inherit;font-size:12px;font-weight:700;border-radius:12px;min-height:34px;}
+.ledger-manager-panel #presetMgrList > div {background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:9px 10px;}
+.ledger-manager-panel #presetMgrList span {font-size:12px;font-weight:700;color:#334155;}
+.ledger-manager-panel #presetMgrSave {background:var(--page-accent-hex,#0d9488);color:white;}
+@media(max-width:420px){.ledger-manager-panel{padding:14px;border-radius:18px;max-height:75dvh;}}
+
+/* Fixed-expense controls: align the currency/amount group with the item-name field. */
+#fixedNoteInput {height:34px!important;min-height:34px!important;box-sizing:border-box!important;padding-top:6px!important;padding-bottom:6px!important;}
+.currency-amount-combo {height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;padding:0!important;}
+.currency-amount-combo > .relative {height:34px!important;min-height:34px!important;}
+.currency-amount-combo .currency-combo-select {height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box!important;}
+.currency-amount-combo .currency-combo-input {height:34px!important;min-height:34px!important;max-height:34px!important;box-sizing:border-box!important;padding-top:4px!important;padding-bottom:4px!important;line-height:24px!important;}
+#fixedAmountInput:focus {outline:none;}
+/* Native travel-payer selects: consistent closed-control appearance; iOS owns the opened menu. */
+#travelPayerSelect,#qlTravelPayer,#modalTravelPayer,select[aria-label="调整垫付人"] {
+  height:40px!important;min-height:40px!important;max-height:40px!important;box-sizing:border-box!important;
+  padding:0 12px!important;line-height:normal!important;border:1px solid #e2e8f0!important;
+  border-radius:12px!important;background-color:#f8fafc!important;color:#1e293b!important;
+  font-size:12px!important;font-weight:700!important;
+}
+.ledger-manager-panel {font-family:inherit!important;}
+.ledger-manager-panel input,.ledger-manager-panel select,.ledger-manager-panel button {font-family:inherit!important;letter-spacing:normal;}
+.ledger-manager-panel {border-radius:22px!important;box-shadow:0 20px 55px #0f172a35!important;}
+.ledger-manager-panel label {font-size:11px!important;font-weight:700!important;color:#475569!important;}
+.ledger-manager-panel #presetMgrList > div {border-radius:16px!important;background:#f8fafc!important;}
+.ledger-fixed-filter-pill {font:700 11px inherit;border-radius:999px;padding:6px 12px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;}
+.ledger-fixed-filter-pill[aria-pressed="true"] {background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;}
+  #monthlyUnifiedCurrencySelect,
+  #monthlyUnifiedConvertBtn,
+  #travelUnifiedCurrencySelect,
+  #travelUnifiedConvertBtn {
+    box-sizing: border-box !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 34px !important;
+  }
+
+
+/* v4: align the requested controls to the 34px fixed-expense item-name field. */
+#fixedNoteInput { height:34px!important; min-height:34px!important; box-sizing:border-box!important; }
+
+/* Unified-calculation selectors and their conversion toggle buttons. */
+#monthlyUnifiedCurrencySelect,
+#travelUnifiedCurrencySelect,
+#monthlyUnifiedConvertBtn,
+#travelUnifiedConvertBtn {
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  box-sizing:border-box!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  line-height:32px!important;
+}
+
+/* All travel payer / advance-payer selectors, including inline adjustment. */
+#travelPayerSelect,
+#qlTravelPayer,
+#modalTravelPayer,
+select[aria-label="调整垫付人"] {
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  box-sizing:border-box!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  line-height:32px!important;
+}
+
+/* Travel expense detail category and currency filters. */
+#travelFilterCategorySelect,
+#travelFilterCurrencySelect {
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  box-sizing:border-box!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  line-height:32px!important;
+}
+
+/* Date-range controls: match the reference copy's native, compact sizing. */
+#monthlyStartDateFilter,
+#monthlyEndDateFilter,
+#travelStartDateFilter,
+#travelEndDateFilter {
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  padding:4px 10px!important;
+  line-height:1rem!important;
+}
+
+
+/* Unified payer / advance-payer dropdown appearance across the whole app.
+   Keep native select behavior; the OS controls the opened option menu. */
+#travelPayerSelect,
+#qlTravelPayer,
+#modalTravelPayer,
+select[aria-label="调整垫付人"] {
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  box-sizing:border-box!important;
+  padding:0 12px!important;
+  line-height:normal!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:12px!important;
+  background-color:#f8fafc!important;
+  color:#1e293b!important;
+  font-size:12px!important;
+  font-weight:700!important;
+}
+
+/* Travel expense detail filters use the same compact control styling. */
+#travelFilterCategorySelect,
+#travelFilterCurrencySelect {
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  box-sizing:border-box!important;
+  padding:0 12px!important;
+  line-height:normal!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:12px!important;
+  background-color:#f8fafc!important;
+  color:#1e293b!important;
+  font-size:12px!important;
+  font-weight:700!important;
+}
+
+/* Currency dropdowns across cards and modals follow the qlMonthlyCurrency
+   treatment. Fixed-expense currency controls are intentionally excluded. */
+#settingBaseCurr,
+#fxCalcFrom,
+#fxCalcTo,
+#monthlyUnifiedCurrencySelect,
+#travelUnifiedCurrencySelect,
+#travelFilterCurrencySelect,
+#travelPaidCurrencyInput,
+#travelLocalCurrencyInput,
+#qlTravelPaidCurrency,
+#qlTravelLocalCurrency,
+#newTripLocalCurrency,
+#modalEditTripCurrency,
+#monthlyCurrencyInput,
+#qlMonthlyCurrency,
+#modalMonthlyCurrency,
+#modalTravelPaidCurrency,
+#modalTravelLocalCurrency {
+  box-sizing:border-box!important;
+  min-height:34px!important;
+  height:34px!important;
+  max-height:34px!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+
+/* Standalone currency selectors mirror the pill-like currency selector used
+   beside the quick-log amount field. Existing combo selects keep their layout. */
+#settingBaseCurr,
+#fxCalcTo,
+#monthlyUnifiedCurrencySelect,
+#travelUnifiedCurrencySelect,
+#travelFilterCurrencySelect,
+#newTripLocalCurrency,
+#modalEditTripCurrency {
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background-color:#f1f5f9!important;
+  color:#0f172a!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:9999px!important;
+  padding:7px 22px 7px 11px!important;
+  line-height:18px!important;
+  font-family:'Plus Jakarta Sans','JetBrains Mono',sans-serif!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 8px center!important;
+}
+
+</style>
+
+<style id="compact-pill-controls-v7">
+/* Compact pill controls: payer / advance-payer and travel detail filters. */
+#travelPayerSelect,
+#qlTravelPayer,
+#modalTravelPayer,
+select[aria-label="调整垫付人"],
+select[id*="Payer"],
+select[id*="payer"],
+select[aria-label*="付款人"],
+select[aria-label*="垫付"],
+#travelFilterCategorySelect,
+#travelFilterCurrencySelect {
+  box-sizing: border-box !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 0 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 9999px !important;
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 26px !important;
+}
+
+/* Keep currency pills neatly inside their currency-and-amount containers. */
+.currency-amount-combo {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: visible;
+  gap: 4px !important;
+  padding: 4px !important;
+}
+.currency-amount-combo > .currency-combo-select:not(#fixedCurrencyInput) {
+  box-sizing: border-box !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  padding: 0 18px 0 8px !important;
+  border-radius: 9999px !important;
+  font-size: 11px !important;
+  line-height: 26px !important;
+  background-position: right 5px center !important;
+  white-space: nowrap !important;
+}
+.currency-amount-combo > .currency-combo-input {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Standalone currency pills in cards and modal forms must respect their parent width. */
+#settingBaseCurr,
+#fxCalcTo,
+#monthlyUnifiedCurrencySelect,
+#travelUnifiedCurrencySelect,
+#travelFilterCurrencySelect,
+#newTripLocalCurrency,
+#modalEditTripCurrency {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  border-radius: 9999px !important;
+}
+</style>
+
+
+  <style id="v9-currency-combo-frame-height">
+    /* v9: Give currency/amount combo frames enough height to fully contain the
+       28px currency pill, matching the actual-payment combo treatment.
+       Fixed-expense currency controls are intentionally excluded. */
+    .currency-amount-combo:has(> .currency-combo-select:not(#fixedCurrencyInput):not(#modalFixedCurrencySelect)) {
+      box-sizing: border-box !important;
+      height: 40px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
+      padding: 4px !important;
+      align-items: center !important;
+    }
   </style>
+
+  <style id="v10-note-placeholder-and-currency-height">
+    /* v10: 38px outer currency/amount frame; keep the inner currency pill at 28px. */
+    .currency-amount-combo:has(> .currency-combo-select:not(#fixedCurrencyInput):not(#modalFixedCurrencySelect)) {
+      box-sizing: border-box !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      padding: 3px 4px !important;
+      align-items: center !important;
+    }
+
+    /* v10: consistent, quieter typography for note/description placeholders.
+       Actual entered text and all other placeholders remain unchanged. */
+    #monthlyNoteInput::placeholder,
+    #travelNoteInput::placeholder,
+    #qlMonthlyNote::placeholder,
+    #qlTravelNote::placeholder,
+    #modalMonthlyNote::placeholder,
+    #modalTravelNote::placeholder {
+      font-family: inherit !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      line-height: 1.4 !important;
+      letter-spacing: 0.01em !important;
+      color: #94A3B8 !important;
+      opacity: 1 !important;
+    }
+  </style>
+
+
+  <style id="v11-consistency-refinements">
+    /* Placeholder typography: one calm, readable baseline across text inputs. */
+    input::placeholder,
+    textarea::placeholder {
+      font-family: inherit !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      line-height: 1.4 !important;
+      letter-spacing: 0.01em !important;
+      color: #94A3B8 !important;
+      opacity: 1 !important;
+    }
+    #qlPresetLabelInput::placeholder,
+    #presetMgrLabel::placeholder {
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      color: #94A3B8 !important;
+    }
+
+    /* Quick preset manager: visually follows the category-management setting modal. */
+    #unifiedPresetManager.ledger-manager-backdrop {
+      z-index: 120 !important;
+      padding: 16px !important;
+      background: rgba(15, 23, 42, .58) !important;
+    }
+    #unifiedPresetManager .ledger-manager-panel {
+      width: 100% !important;
+      max-width: 448px !important;
+      max-height: 88dvh !important;
+      overflow-y: auto !important;
+      padding: 20px !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 22px !important;
+      background: #fff !important;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, .20) !important;
+      color: #0f172a !important;
+    }
+    #unifiedPresetManager .preset-manager-header {
+      padding-bottom: 12px !important;
+      margin-bottom: 12px !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+    }
+    #unifiedPresetManager #presetMgrList {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+      max-height: min(34vh, 280px) !important;
+      overflow-y: auto !important;
+      padding-right: 2px !important;
+    }
+    #unifiedPresetManager #presetMgrList > div {
+      min-height: 44px !important;
+      padding: 9px 10px !important;
+      border: 1px solid rgba(226, 232, 240, .9) !important;
+      border-radius: 16px !important;
+      background: #f8fafc !important;
+    }
+    #unifiedPresetManager #presetMgrList > div > span {
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      color: #0f172a !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+    }
+    #unifiedPresetManager #presetMgrList button {
+      min-height: 28px !important;
+      padding: 5px 10px !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 10px !important;
+      background: #fff !important;
+      color: #475569 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+    }
+    #unifiedPresetManager #presetMgrList button[data-delete] {
+      border-color: #ffe4e6 !important;
+      background: #fff1f2 !important;
+      color: #e11d48 !important;
+    }
+    #unifiedPresetManager .preset-manager-form {
+      margin-top: 14px !important;
+      padding-top: 14px !important;
+      border-top: 1px solid #e2e8f0 !important;
+    }
+    #unifiedPresetManager .preset-manager-form input,
+    #unifiedPresetManager .preset-manager-form select {
+      height: 40px !important;
+      min-height: 40px !important;
+      border: 1px solid #dce5f2 !important;
+      border-radius: 12px !important;
+      background: #f8fafc !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+    }
+    #unifiedPresetManager .preset-manager-form input:focus,
+    #unifiedPresetManager .preset-manager-form select:focus {
+      background: #fff !important;
+      border-color: var(--page-accent-hex, #0d9488) !important;
+      outline: none !important;
+    }
+    @media (max-width: 420px) {
+      #unifiedPresetManager .ledger-manager-panel { padding: 16px !important; }
+      #unifiedPresetManager .preset-manager-form .grid { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+    }
+
+    /* Expense date/time fields in all entry/edit forms follow quick-log's 40px controls. */
+    #monthlyDateInput, #monthlyTimeInput,
+    #travelDateInput, #travelTimeInput,
+    #qlMonthlyDate, #qlMonthlyTime,
+    #qlTravelDate, #qlTravelTime,
+    #modalMonthlyDate, #modalMonthlyTime,
+    #modalTravelDate, #modalTravelTime {
+      box-sizing: border-box !important;
+      height: 40px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 40px !important;
+      border-radius: 16px !important;
+    }
+    #monthlyDateInput, #travelDateInput,
+    #qlMonthlyDate, #qlTravelDate,
+    #modalMonthlyDate, #modalTravelDate {
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    #monthlyTimeInput, #travelTimeInput,
+    #qlMonthlyTime, #qlTravelTime,
+    #modalMonthlyTime, #modalTravelTime {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+
+    /* Slightly reduce the unified-currency and conversion controls. */
+    #monthlyUnifiedCurrencySelect, #monthlyUnifiedConvertBtn,
+    #travelUnifiedCurrencySelect, #travelUnifiedConvertBtn {
+      box-sizing: border-box !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      max-height: 34px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: 32px !important;
+    }
+
+    /* Content-driven pill height for the two travel filters and payer selectors. */
+    #travelFilterCategorySelect, #travelFilterCurrencySelect,
+    #travelPayerSelect, #qlTravelPayer, #modalTravelPayer,
+    select[aria-label="调整垫付人"] {
+      height: auto !important;
+      min-height: 28px !important;
+      max-height: none !important;
+      box-sizing: border-box !important;
+      padding: 5px 10px !important;
+      line-height: 1.25 !important;
+      border-radius: 9999px !important;
+      vertical-align: middle !important;
+    }
+    @media (max-width: 420px) {
+      #monthlyUnifiedCurrencySelect, #monthlyUnifiedConvertBtn,
+      #travelUnifiedCurrencySelect, #travelUnifiedConvertBtn { font-size: 11px !important; }
+    }
+  </style>
+
+
+  <style id="v12-global-adaptive-sizing">
+    /*
+      v12 adaptive sizing system:
+      - Content controls size to their content, with safe tap targets.
+      - Form fields can shrink/grow within their grid/flex parent.
+      - Cards and dialogs follow the available viewport width.
+      Existing component-specific dimensions (date/time, amount combos,
+      fixed-expense controls) remain authoritative where already defined.
+    */
+    :root {
+      --adaptive-control-min-height: 40px;
+      --adaptive-pill-min-height: 28px;
+      --adaptive-control-inline-padding: 12px;
+      --adaptive-control-radius: 14px;
+    }
+
+    /* Prevent intrinsic content widths from forcing horizontal overflow. */
+    :where(form, .grid, .flex, .bento-card, .ledger-manager-panel,
+           .currency-amount-combo, .floating-control-bar) {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+           select, textarea, button) {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Text / numeric fields: content-driven height, with a usable minimum.
+       Special compact amount and date/time fields retain their own rules. */
+    :where(form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.currency-combo-input)) {
+      width: 100%;
+      height: auto;
+      min-height: var(--adaptive-control-min-height);
+    }
+    :where(form textarea) {
+      width: 100%;
+      min-height: 76px;
+      height: auto;
+      max-height: 32vh;
+      resize: vertical;
+    }
+
+    /* Selects adapt to their parent; pill-style selectors keep content sizing. */
+    :where(form select:not(.currency-combo-select)) {
+      width: 100%;
+      min-height: var(--adaptive-control-min-height);
+      max-width: 100%;
+    }
+
+    /* Buttons never force a row wider than its container. Their existing
+       component-specific heights/paddings are intentionally preserved. */
+    :where(button) {
+      flex-shrink: 1;
+      overflow-wrap: anywhere;
+    }
+
+    /* Content-driven pill controls: no hard-coded height; retain a minimum
+       touch target and allow long labels to wrap instead of overflowing. */
+    :where(#travelFilterCategorySelect, #travelFilterCurrencySelect,
+           #travelPayerSelect, #qlTravelPayer, #modalTravelPayer,
+           select[aria-label="调整垫付人"]) {
+      width: auto;
+      height: auto !important;
+      min-height: var(--adaptive-pill-min-height) !important;
+      max-height: none !important;
+      max-width: 100%;
+      padding-block: 5px !important;
+      line-height: 1.25 !important;
+      white-space: normal;
+    }
+
+    /* Layout containers grow to available space but never exceed the viewport. */
+    :where(.bento-card, .ledger-manager-panel) {
+      width: min(100%, 100%);
+      height: auto;
+      min-height: 0;
+    }
+    :where([id$="Modal"].modal-backdrop, #fxDrawerPanel.modal-backdrop) {
+      box-sizing: border-box;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    :where([id$="Modal"].modal-backdrop > .bento-card,
+           #fxDrawerPanel.modal-backdrop > .bento-card) {
+      width: min(100%, 680px);
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    /* Narrow screens: allow control groups to wrap and fields to shrink. */
+    @media (max-width: 639px) {
+      :where(form .flex, .floating-control-bar .flex) {
+        flex-wrap: wrap;
+      }
+      :where(form .grid > *, form .flex > *) {
+        min-width: 0;
+        max-width: 100%;
+      }
+      :where(input, select, textarea) {
+        max-width: 100%;
+      }
+    }
+  </style>
+
+
+  <style id="v14-typography-only">
+    /* v14: one consistent type system for editable text, names, notes and amounts. */
+    input:not([type="date"]):not([type="time"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    textarea {
+      font-family: inherit !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.4 !important;
+      color: #1e293b !important;
+      -webkit-text-fill-color: #1e293b;
+    }
+    input::placeholder,
+    textarea::placeholder {
+      font-family: inherit !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      line-height: 1.4 !important;
+      letter-spacing: 0.01em !important;
+      color: #94a3b8 !important;
+      opacity: 1 !important;
+      -webkit-text-fill-color: #94a3b8;
+    }
+  </style>
+
+
+  <style id="v16-unified-fixed-control-height">
+    /* v16: unify ordinary fixed-height form controls to the 44px currency/amount frame.
+       Explicitly content-adaptive pills and multi-line notes keep their existing sizing. */
+    :where(
+      form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(.currency-combo-input),
+      form select:not(.currency-combo-select):not(#travelFilterCategorySelect):not(#travelFilterCurrencySelect):not(#travelPayerSelect):not(#qlTravelPayer):not(#modalTravelPayer):not([aria-label="调整垫付人"])
+    ) {
+      box-sizing: border-box !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      max-height: 44px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    form input[type="date"], form input[type="time"] {
+      width: 100%;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    form textarea { height: auto !important; min-height: 76px !important; max-height: 32vh; }
+
+    /* Fixed-expense editor: keep the debit-date field the same full width as its peers. */
+    #fixedEditModalForm .fixed-edit-fields {
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+    }
+    #fixedEditModalForm .fixed-edit-fields > * {
+      width: 100%; min-width: 0; max-width: 100%;
+    }
+    #fixedEditModalForm #fixedEditDate,
+    #fixedEditModalForm input[id*="Date"],
+    #fixedEditModalForm input[type="date"] {
+      display: block; width: 100% !important;
+      height: 44px !important; min-height: 44px !important;
+      box-sizing: border-box !important;
+    }
+    #fixedEditModalForm .currency-amount-combo,
+    #fixedEditModal .currency-amount-combo {
+      height: 44px !important; min-height: 44px !important;
+      box-sizing: border-box !important;
+    }
+    #fixedEditModalForm .currency-amount-combo .currency-combo-select,
+    #fixedEditModalForm .currency-amount-combo .currency-combo-input,
+    #fixedEditModal .currency-amount-combo .currency-combo-select,
+    #fixedEditModal .currency-amount-combo .currency-combo-input {
+      height: 34px !important; min-height: 0 !important; max-height: 34px !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 370px) {
+      #fixedEditModalForm .fixed-edit-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #fixedEditModalForm .fixed-edit-fields > *:last-child { grid-column: 1 / -1; }
+    }
+  </style>
+
+<style id="v18-scoped-control-sizing-and-fixed-date-width">
+  /* Standard 40px controls: expense date/time and quick-select rows. */
+  #monthlyDateInput, #monthlyTimeInput, #travelDateInput, #travelTimeInput,
+  #qlMonthlyDate, #qlMonthlyTime, #qlMonthlyTimePreset,
+  #qlTravelDate, #qlTravelTime, #qlTravelTimePreset,
+  #modalMonthlyDate, #modalMonthlyTime,
+  #modalTravelDate, #modalTravelTime {
+    box-sizing: border-box !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+  }
+
+  /* Category selectors: same 40px height and bold 14px typography. */
+  #qlMonthlyCategory, #qlTravelCategory {
+    box-sizing: border-box !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Notes: matched field styling, with a smaller muted placeholder. */
+  #qlMonthlyNote, #qlTravelNote {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 14px !important;
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    border-radius: 16px !important;
+  }
+  #qlMonthlyNote::placeholder, #qlTravelNote::placeholder {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #94a3b8 !important;
+    opacity: 1;
+  }
+
+  /* Monthly payer and split-member text fields are intentionally compact. */
+  #qlMonthlyPayer, #qlMonthlySplit {
+    box-sizing: border-box !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    font-size: 14px !important;
+  }
+
+  /* Destination-trip selector in the quick travel-entry header. */
+  #qlTravelTripSelect {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+  #qlTravelForm > .bg-amber-50\/90 {
+    min-width: 0 !important;
+  }
+  @media (min-width: 640px) {
+    #qlTravelTripSelect { width: auto !important; max-width: min(58%, 280px) !important; }
+  }
+
+  /* Retain the v17 currency-combo and unified-currency sizing. */
+  .currency-amount-combo {
+    height: 40px !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+  }
+  .currency-amount-combo .currency-combo-select,
+  .currency-amount-combo .currency-combo-input {
+    height: 32px !important;
+    min-height: 0 !important;
+    max-height: 32px !important;
+    box-sizing: border-box !important;
+  }
+  #monthlyUnifiedCurrencyFilter, #travelUnifiedCurrencyFilter,
+  [id*="UnifiedConvertToHeader"] {
+    height: 40px !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Preserve adaptive travel payer/filter pills rather than forcing 40px. */
+  #travelFilterCategorySelect, #travelFilterCurrencySelect,
+  #travelPayerSelect, #qlTravelPayer, #modalTravelPayer,
+  select[aria-label="调整垫付人"] {
+    height: auto !important;
+    min-height: 28px !important;
+    max-height: none !important;
+  }
+
+  /* Fixed-expense debit date: constrain every box-model level to the
+     same content width as the currency/amount combo above it. */
+  #fixedEditModal, #fixedEditModal > .bento-card,
+  #fixedEditModalForm {
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #fixedEditModalForm {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #fixedEditModalForm > div:has(> #modalFixedDateInput) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #fixedEditModalForm .currency-amount-combo {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #fixedEditModalForm #modalFixedDateInput {
+    display: block !important;
+    flex: 0 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    margin: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    box-sizing: border-box !important;
+  }
+  #fixedEditModalForm > div > label[for="modalFixedDateInput"] {
+    display: block !important;
+    margin: 0 0 4px !important;
+    line-height: 1.25 !important;
+  }
+</style>
+
+
+<style id="v19-adaptive-controls-and-typography">
+  /* v19: adaptive sizing first; retain only usable minimum touch dimensions. */
+  #qlMonthlyCategory, #qlTravelCategory {
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    padding:8px 12px !important; font-size:14px !important; font-weight:600 !important;
+    line-height:1.4 !important; width:100% !important;
+  }
+  #qlTravelTripSelect {
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    width:auto !important; max-width:100% !important; padding:7px 11px !important;
+    font-size:14px !important; font-weight:700 !important; line-height:1.35 !important;
+  }
+  #qlMonthlyNote, #qlTravelNote {
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    padding:8px 14px !important; font-size:14px !important; line-height:1.4 !important;
+    width:100% !important;
+  }
+  #qlMonthlyNote::placeholder, #qlTravelNote::placeholder {
+    font-size:12px !important; font-weight:500 !important;
+  }
+  #qlMonthlyPayer, #qlMonthlySplit {
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    padding:7px 12px !important; font-size:14px !important; line-height:1.4 !important;
+  }
+  #newTripStartDateInput, #newTripEndDateInput,
+  #modalEditTripStartDate, #modalEditTripEndDate,
+  #newTripMembersInput, #modalEditTripMembers {
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    padding:8px 12px !important; line-height:1.4 !important;
+    width:100% !important; max-width:100% !important;
+  }
+  /* Exchange-rate fields follow the adjacent local-currency selector's compact pill treatment. */
+  #newTripRateInput, #modalEditTripRate {
+    box-sizing:border-box !important; width:100% !important; min-width:0 !important; max-width:100% !important;
+    height:auto !important; min-height:0 !important; max-height:none !important;
+    padding:7px 11px !important; border-radius:9999px !important;
+    font-family:'Plus Jakarta Sans','JetBrains Mono',sans-serif !important;
+    font-size:12px !important; font-weight:800 !important; line-height:1.5 !important;
+  }
+  @media (max-width:639px) {
+    #qlTravelTripSelect { width:100% !important; }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -283,7 +1194,7 @@
       <div class="flex items-center justify-between gap-2">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
           <div id="headerIconBadge" class="w-9 h-9 rounded-2xl theme-primary-btn flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform text-base">
-            🌿
+            📒
           </div>
           <div>
             <div class="flex items-center gap-2">
@@ -340,8 +1251,8 @@
           <!-- 2. 重置 (Reset filters icon-only button) -->
           <button id="resetActivePageFiltersBtn" type="button" title="一键重置当前页所有筛选条件" aria-label="一键重置当前页所有筛选条件"
             class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 flex items-center justify-center shadow-xs transition-colors text-sm font-extrabold shrink-0">
-            ↺
-          </button>
+                          <svg class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14l-5.5 7v4l-3 2v-6L3 4Z"/><path d="M16 13a5 5 0 1 1-1 8"/><path d="M16 17v-4h4"/></svg>
+            </button>
 
           <!-- 3. 下载 (Export CSV icon-only button) -->
           <button id="exportCsvBtn" type="button" title="导出 CSV" aria-label="导出 CSV"
@@ -402,8 +1313,9 @@
   <!-- ===================================================================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-5">
 
-    <!-- Collapsible FX Conversion & Reference Rate Panel -->
-    <section id="fxDrawerPanel" class="hidden bento-card p-4 sm:p-5 space-y-4">
+    <!-- Collapsible FX Conversion, Base Currency & Reference Rate Panel -->
+    <div id="fxDrawerPanel" role="dialog" aria-modal="true" aria-label="汇率折算与参考汇率" class="hidden fixed inset-0 z-[80] modal-backdrop items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeFxModal()">
+      <div class="bento-card w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -413,7 +1325,9 @@
           </div>
           <div>
             <h2 class="text-sm font-extrabold text-slate-900">汇率折算与参考汇率</h2>
-            <p class="text-[11px] text-slate-400">自定义各币种相对加元（CA$）的参考汇率（1 单位货币 = ? CA$）</p>
+            <p id="fxBaseDesc" class="text-[11px] text-slate-400">
+              自定义各币种相对基准币种（<span data-base-symbol>CA$</span>）的参考汇率（1 单位货币 = ? <span data-base-symbol>CA$</span>）
+            </p>
           </div>
         </div>
 
@@ -421,7 +1335,7 @@
           <button id="resetFxDefaultsBtn" type="button" class="text-xs font-bold theme-accent-icon hover:underline">
             恢复默认汇率
           </button>
-          <button id="closeFxDrawerBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="关闭汇率面板">
+          <button id="closeFxDrawerBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="关闭汇率弹窗">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
@@ -429,12 +1343,31 @@
         </div>
       </div>
 
+      <!-- 基准币种切换（默认兜底为 DEFAULT_BASE_CURRENCY） -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50/90 rounded-2xl px-3.5 py-2.5 border border-slate-200/75">
+        <div class="space-y-0.5">
+          <div class="text-xs font-extrabold text-slate-800">默认基准币种</div>
+        </div>
+        <select id="settingBaseCurr" aria-label="默认基准币种"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-800 focus:outline-none">
+          <option value="CAD">CA$ (CAD)</option>
+          <option value="CNY">¥ (CNY)</option>
+          <option value="USD">US$ (USD)</option>
+          <option value="JPY">JP¥ (JPY)</option>
+          <option value="EUR">€ (EUR)</option>
+          <option value="GBP">£ (GBP)</option>
+          <option value="HKD">HK$ (HKD)</option>
+          <option value="THB">฿ (THB)</option>
+          <option value="KRW">₩ (KRW)</option>
+        </select>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div class="lg:col-span-5 bg-slate-50/90 rounded-2xl p-4 border border-slate-200/75 space-y-2.5">
           <div class="text-xs font-bold text-slate-700">快速汇率换算</div>
           <div class="currency-amount-combo">
             <select id="fxCalcFrom" aria-label="折算源币种" class="currency-combo-select">
-              <option value="CAD" selected>CA$ (CAD)</option>
+              <option value="CAD">CA$ (CAD)</option>
               <option value="CNY">¥ (CNY)</option>
               <option value="USD">US$ (USD)</option>
               <option value="JPY">JP¥ (JPY)</option>
@@ -451,26 +1384,31 @@
             <span class="text-slate-500 font-semibold">目标货币</span>
             <select id="fxCalcTo" aria-label="折算目标币种"
               class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-800 num-display focus:outline-none">
-              <option value="CNY" selected>¥ (CNY)</option>
+              <option value="CNY">¥ (CNY)</option>
               <option value="CAD">CA$ (CAD)</option>
               <option value="USD">US$ (USD)</option>
               <option value="JPY">JP¥ (JPY)</option>
               <option value="EUR">€ (EUR)</option>
               <option value="GBP">£ (GBP)</option>
               <option value="HKD">HK$ (HKD)</option>
+              <option value="THB">฿ (THB)</option>
+              <option value="KRW">₩ (KRW)</option>
             </select>
           </div>
           <div id="fxCalcOutput" class="text-sm font-extrabold theme-accent-icon num-display pt-0.5">
-            CA$100.00 ≈ ¥526.32
+            —
           </div>
         </div>
 
         <div class="lg:col-span-7 space-y-2">
-          <div class="text-xs font-bold text-slate-700">参考汇率设置（1 单位货币 = ? CA$）</div>
+          <div id="fxRateGridTitle" class="text-xs font-bold text-slate-700">
+            参考汇率设置（1 单位货币 = ? <span data-base-symbol>CA$</span>）
+          </div>
           <div id="fxRateGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
       </div>
-    </section>
+      </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- VIEW 1: MONTHLY EXPENSE                                               -->
@@ -497,9 +1435,7 @@
             <svg class="w-3.5 h-3.5 theme-accent-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            <span id="monthDisplayLabel" class="text-sm font-extrabold text-slate-900 num-display select-none">
-              2026-12
-            </span>
+            <span id="monthDisplayLabel" class="text-sm font-extrabold text-slate-900 num-display select-none"></span>
           </button>
 
           <div id="monthSelectorPopover" onclick="event.stopPropagation()"
@@ -508,7 +1444,7 @@
               <button id="pickerYearPrevBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-600" aria-label="上一年">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
               </button>
-              <span id="pickerYearLabel" class="text-sm font-extrabold text-slate-900 num-display">2026</span>
+              <span id="pickerYearLabel" class="text-sm font-extrabold text-slate-900 num-display"></span>
               <button id="pickerYearNextBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-600" aria-label="下一年">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
               </button>
@@ -558,12 +1494,14 @@
 
           <div class="kpi-value-row">
             <div id="mHeroTotalCad" class="text-xl sm:text-3xl font-extrabold text-slate-900 num-display whitespace-nowrap truncate leading-none">
-              CA$0.00
+              <span data-base-symbol>CA$</span>0.00
             </div>
           </div>
 
           <div class="kpi-footer-row text-[10px] sm:text-xs">
-            <span id="mHeroBaseAndCount" class="font-semibold text-slate-600 num-display truncate">CA$ · 共 0 笔</span>
+            <span id="mHeroBaseAndCount" class="font-semibold text-slate-600 num-display truncate">
+              <span data-base-symbol>CA$</span> · 共 0 笔
+            </span>
             <span id="mHeroMomDiff" class="kpi-accent-text font-bold num-display truncate shrink-0">查看明细</span>
           </div>
         </div>
@@ -582,13 +1520,13 @@
 
           <div class="kpi-value-row">
             <div id="mKpiBudgetRemain" class="text-xl sm:text-3xl font-extrabold text-slate-900 num-display whitespace-nowrap truncate leading-none">
-              CA$0.00
+              <span data-base-symbol>CA$</span>0.00
             </div>
           </div>
 
           <div class="kpi-footer-row">
             <div id="mKpiBudgetSub" class="kpi-accent-text text-[10px] sm:text-xs font-semibold num-display truncate">
-              预算 CA$2,600 · 点击调整
+              预算 <span data-base-symbol>CA$</span>2,500 · 点击调整
             </div>
           </div>
         </div>
@@ -606,7 +1544,7 @@
 
           <div class="kpi-value-row">
             <div id="mKpiFixedTotal" class="text-xl sm:text-3xl font-extrabold text-slate-900 num-display whitespace-nowrap truncate leading-none">
-              CA$0.00
+              <span data-base-symbol>CA$</span>0.00
             </div>
           </div>
 
@@ -630,7 +1568,7 @@
 
           <div class="kpi-value-row">
             <div id="mKpiDailyAvg" class="text-xl sm:text-3xl font-extrabold text-slate-900 num-display whitespace-nowrap truncate leading-none">
-              CA$0.00
+              <span data-base-symbol>CA$</span>0.00
             </div>
           </div>
 
@@ -667,14 +1605,14 @@
             同步控制占比图、趋势图与日常消费流水
           </span>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-stretch gap-2">
             <select id="monthlyUnifiedCurrencySelect" aria-label="月度实际支出币种筛选"
-              class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 num-display focus:outline-none">
+              class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 num-display leading-none focus:outline-none">
               <option value="ALL_UNIFIED">全部统一计算</option>
             </select>
 
             <button id="monthlyUnifiedConvertBtn" type="button" title="切换是否统一换算为当前页首栏币种"
-              class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-colors num-display">
+              class="h-9 px-3 rounded-xl border text-xs font-extrabold transition-colors num-display inline-flex items-center justify-center leading-none whitespace-nowrap">
               换算首栏币种
             </button>
           </div>
@@ -719,7 +1657,7 @@
         </div>
       </div>
 
-      <!-- Fixed Expense List Card (Single-row compact add form: 项目名称 + 币种 + 数额 + icon-only +) -->
+      <!-- Fixed Expense List Card (Single-row compact add form: 项目名称 + 币种 + 数额 + 日期 + 添加（icon-only）） -->
       <div id="fixedExpenseCard" class="bento-card p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between gap-2.5">
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
@@ -766,7 +1704,7 @@
           </div>
 
           <!-- 3. 日期选择按钮（可选，默认当月1号） -->
-          <div class="relative inline-flex items-center shrink-0" title="选择扣款日期（可选，默认当月1号）">
+          <div class="relative inline-flex items-center shrink-0 rounded-xl overflow-hidden" title="选择扣款日期（可选，默认当月1号）">
             <button id="fixedDatePickerBtn" type="button" tabindex="-1"
               class="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 num-display transition-colors pointer-events-none">
               <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -776,12 +1714,12 @@
             </button>
             <input id="fixedDateInput" type="date" aria-label="扣款日期（可选）"
               onchange="syncFixedDateBtnLabel()"
-              class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
+              class="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10" />
           </div>
           
           <!-- 4. 添加按钮 -->
           <button type="submit" title="添加固定支出" aria-label="添加固定支出"
-            class="w-8 h-8 rounded-full theme-primary-btn flex items-center justify-center transition-colors shrink-0">
+            class="relative z-20 w-8 h-8 rounded-full theme-primary-btn flex items-center justify-center transition-colors shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
@@ -814,13 +1752,13 @@
           </div>
 
           <!-- Row 1: [全局检索] toggle button + keyword search box evenly distributed on same line -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-2 min-w-0">
             <button id="globalSearchModeBtn" type="button" title="切换全局检索（跨所有月份与旅行账本）或仅当月"
-              class="w-full py-1.5 px-3 rounded-xl text-xs font-bold theme-soft-badge border transition-colors text-center truncate">
+              class="w-full min-w-0 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-bold theme-soft-badge border transition-colors text-center truncate">
               🌐 全局检索
             </button>
 
-            <div class="relative flex items-center w-full">
+            <div class="relative flex items-center w-full min-w-0">
               <input id="monthlyLedgerSearch" type="text" placeholder="搜索备注/分类/金额/行程..." aria-label="搜索备注、分类、金额或行程"
                 class="w-full py-1.5 px-3 pr-7 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs num-display focus:outline-none" />
               <button id="clearMonthlySearchBtn" type="button" class="hidden text-slate-400 hover:text-slate-700 right-2 absolute" title="清空搜索">
@@ -851,7 +1789,7 @@
           <div id="monthlyLedgerList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto pr-1"></div>
         </div>
         
-        <!-- （2. 月度“记一笔消费”卡片（独占一行，放最后） -->
+        <!-- 2. 月度“记一笔消费”卡片（独占一行，放最后） -->
         <!-- 两个卡片并列排列的情况：<div class="lg:col-span-5 bento-card p-5 space-y-3.5"> -->
         <div class="w-full bento-card p-5 space-y-3.5">
           <button id="toggleMonthlyEntryCollapseBtn" type="button" aria-expanded="false"
@@ -873,7 +1811,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-slate-400">快捷预设（点击填入分类与备注）</span>
                 <button id="toggleAddPresetBtn" type="button" class="text-[11px] font-bold theme-accent-icon hover:underline">
-                  + 新建预设
+                  管理预设
                 </button>
               </div>
               <div id="monthlyPresetsStrip" class="flex flex-wrap gap-1.5"></div>
@@ -898,18 +1836,32 @@
             </div>
 
             <form id="monthlyExpenseForm" class="space-y-3">
-              <div class="grid grid-cols-3 gap-2">
-                <div class="col-span-2">
-                  <label for="monthlyDateInput" class="block text-xs font-semibold text-slate-600 mb-1">消费日期</label>
-                  <input id="monthlyDateInput" type="date" required
-                    class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs sm:text-sm font-medium num-display focus:outline-none" />
-                </div>
-                <div>
-                  <label for="monthlyTimeInput" class="block text-xs font-semibold text-slate-600 mb-1">记录时间</label>
-                  <input id="monthlyTimeInput" type="text" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
-                    class="w-full px-2.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs sm:text-sm font-semibold num-display focus:outline-none" />
-                </div>
-              </div>
+              <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-end">
+          <div class="min-w-0">
+            <label for="monthlyDateInput" class="block text-xs font-semibold text-slate-600 mb-1 truncate">消费日期</label>
+            <input id="monthlyDateInput" type="date" required
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display appearance-none leading-none focus:outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="monthlyTimeInput" class="block text-xs font-semibold text-slate-600 mb-1 truncate">记录时间</label>
+            <input id="monthlyTimeInput" type="text" inputmode="numeric" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display leading-none focus:outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="monthlyTimePreset" class="block text-xs font-semibold text-slate-600 mb-1 truncate">快速选择</label>
+            <select id="monthlyTimePreset" onchange="applyTimePresetToInput('monthlyTimeInput', this.value)"
+              class="w-full min-w-0 h-[42px] px-2 sm:px-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display leading-none focus:outline-none">
+              <option value="">点选填入...</option>
+              <option value="08:00">08:00 早晨</option>
+              <option value="09:30">09:30 上午</option>
+              <option value="12:00">12:00 午间</option>
+              <option value="14:30">14:30 午后</option>
+              <option value="18:30">18:30 傍晚</option>
+              <option value="20:00">20:00 晚间</option>
+              <option value="22:00">22:00 深夜</option>
+            </select>
+          </div>
+        </div>
 
               <div>
                 <div class="flex items-center justify-between mb-1">
@@ -1176,14 +2128,14 @@
               同步控制占比图、趋势图与日常消费流水
             </span>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-stretch gap-2">
               <select id="travelUnifiedCurrencySelect" aria-label="旅行实际支出币种筛选"
-                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 num-display focus:outline-none">
+                class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 num-display leading-none focus:outline-none">
                 <option value="ALL_UNIFIED">全部统一计算</option>
               </select>
 
               <button id="travelUnifiedConvertBtn" type="button" title="切换是否统一换算为当前页首栏币种"
-                class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-colors num-display">
+                class="h-9 px-3 rounded-xl border text-xs font-extrabold transition-colors num-display inline-flex items-center justify-center leading-none whitespace-nowrap">
                 换算首栏币种
               </button>
             </div>
@@ -1294,7 +2246,7 @@
                 <div class="flex items-center justify-between">
                   <span class="text-[11px] font-bold text-slate-400">快捷预设（点击填入，支持编辑与新增）</span>
                   <button id="toggleAddTravelPresetBtn" type="button" class="text-[11px] font-bold theme-accent-icon hover:underline">
-                    + 新建预设
+                    管理预设
                   </button>
                 </div>
                 <div id="travelPresetsStrip" class="flex flex-wrap gap-1.5"></div>
@@ -1319,18 +2271,32 @@
               </div>
 
               <form id="travelExpenseForm" class="space-y-3">
-                <div class="grid grid-cols-3 gap-2">
-                  <div class="col-span-2">
-                    <label for="travelDateInput" class="block text-xs font-semibold text-slate-600 mb-1">消费日期</label>
-                    <input id="travelDateInput" type="date" required
-                      class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs sm:text-sm font-medium num-display focus:outline-none" />
-                  </div>
-                  <div>
-                    <label for="travelTimeInput" class="block text-xs font-semibold text-slate-600 mb-1">记录时间</label>
-                    <input id="travelTimeInput" type="text" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
-                      class="w-full px-2.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs sm:text-sm font-semibold num-display focus:outline-none" />
-                  </div>
-                </div>
+                <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-end">
+          <div class="min-w-0">
+            <label for="travelDateInput" class="block text-xs font-semibold text-slate-600 mb-1 truncate">消费日期</label>
+            <input id="travelDateInput" type="date" required
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display appearance-none leading-none focus:outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="travelTimeInput" class="block text-xs font-semibold text-slate-600 mb-1 truncate">记录时间</label>
+            <input id="travelTimeInput" type="text" inputmode="numeric" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display leading-none focus:outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="travelTimePreset" class="block text-xs font-semibold text-slate-600 mb-1 truncate">快速选择</label>
+            <select id="travelTimePreset" onchange="applyTimePresetToInput('travelTimeInput', this.value)"
+              class="w-full min-w-0 h-[42px] px-2 sm:px-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display leading-none focus:outline-none">
+              <option value="">点选填入...</option>
+              <option value="08:00">08:00 早晨</option>
+              <option value="09:30">09:30 上午</option>
+              <option value="12:00">12:00 午间</option>
+              <option value="14:30">14:30 午后</option>
+              <option value="18:30">18:30 傍晚</option>
+              <option value="20:00">20:00 晚间</option>
+              <option value="22:00">22:00 深夜</option>
+            </select>
+          </div>
+        </div>
 
                 <div>
                   <div class="flex items-center justify-between mb-1">
@@ -1496,8 +2462,7 @@
   <!-- ===================================================================== -->
   <footer class="border-t border-slate-200/80 bg-white/80 py-4 px-4 text-xs text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>轻账本 · 月度支出与旅行账本 — 本地安全存储</span>
-      <span class="num-display">qing_zhangben_v28_topbar_undo_flow</span>
+      <span>轻账本 · 月度支出与旅行账本 [本地安全存储] </span>
     </div>
   </footer>
 
@@ -1641,16 +2606,30 @@
       </div>
 
       <form id="qlMonthlyForm" class="space-y-3">
-        <div class="grid grid-cols-3 gap-2">
-          <div class="col-span-2">
-            <label for="qlMonthlyDate" class="block text-xs font-semibold text-slate-600 mb-1">消费日期</label>
+        <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-end">
+          <div class="min-w-0">
+            <label for="qlMonthlyDate" class="block text-xs font-semibold text-slate-600 mb-1 truncate">消费日期</label>
             <input id="qlMonthlyDate" type="date" required
-              class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display focus:outline-none" />
+              class="w-full min-w-0 h-[42px] px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display appearance-none leading-none focus:outline-none" />
           </div>
-          <div>
-            <label for="qlMonthlyTime" class="block text-xs font-semibold text-slate-600 mb-1">记录时间</label>
-            <input id="qlMonthlyTime" type="text" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
-              class="w-full px-2.5 py-2 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display focus:outline-none" />
+          <div class="min-w-0">
+            <label for="qlMonthlyTime" class="block text-xs font-semibold text-slate-600 mb-1 truncate">记录时间</label>
+            <input id="qlMonthlyTime" type="text" inputmode="numeric" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
+              class="w-full min-w-0 h-[42px] px-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display leading-none focus:outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="qlMonthlyTimePreset" class="block text-xs font-semibold text-slate-600 mb-1 truncate">快速选择</label>
+            <select id="qlMonthlyTimePreset" onchange="applyTimePresetToInput('qlMonthlyTime', this.value)"
+              class="w-full min-w-0 h-[42px] px-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display leading-none focus:outline-none">
+              <option value="">点选填入...</option>
+              <option value="08:00">08:00 早晨</option>
+              <option value="09:30">09:30 上午</option>
+              <option value="12:00">12:00 午间</option>
+              <option value="14:30">14:30 午后</option>
+              <option value="18:30">18:30 傍晚</option>
+              <option value="20:00">20:00 晚间</option>
+              <option value="22:00">22:00 深夜</option>
+            </select>
           </div>
         </div>
 
@@ -1725,18 +2704,32 @@
         </div>
 
         <div id="qlTravelFields" class="space-y-3">
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
-              <label for="qlTravelDate" class="block text-xs font-semibold text-slate-600 mb-1">消费日期</label>
-              <input id="qlTravelDate" type="date" required
-                class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display focus:outline-none" />
-            </div>
-            <div>
-              <label for="qlTravelTime" class="block text-xs font-semibold text-slate-600 mb-1">记录时间</label>
-              <input id="qlTravelTime" type="text" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
-                class="w-full px-2.5 py-2 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display focus:outline-none" />
-            </div>
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-end">
+          <div class="min-w-0">
+            <label for="qlTravelDate" class="block text-xs font-semibold text-slate-600 mb-1 truncate">消费日期</label>
+            <input id="qlTravelDate" type="date" required
+              class="w-full min-w-0 h-[42px] px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display appearance-none leading-none focus:outline-none" />
           </div>
+          <div class="min-w-0">
+            <label for="qlTravelTime" class="block text-xs font-semibold text-slate-600 mb-1 truncate">记录时间</label>
+            <input id="qlTravelTime" type="text" inputmode="numeric" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="HH:MM"
+              class="w-full min-w-0 h-[42px] px-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display leading-none focus:outline-none" />
+          </div>
+          <div class="min-w-0">
+            <label for="qlTravelTimePreset" class="block text-xs font-semibold text-slate-600 mb-1 truncate">快速选择</label>
+            <select id="qlTravelTimePreset" onchange="applyTimePresetToInput('qlTravelTime', this.value)"
+              class="w-full min-w-0 h-[42px] px-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display leading-none focus:outline-none">
+              <option value="">点选填入...</option>
+              <option value="08:00">08:00 早晨</option>
+              <option value="09:30">09:30 上午</option>
+              <option value="12:00">12:00 午间</option>
+              <option value="14:30">14:30 午后</option>
+              <option value="18:30">18:30 傍晚</option>
+              <option value="20:00">20:00 晚间</option>
+              <option value="22:00">22:00 深夜</option>
+            </select>
+          </div>
+        </div>
 
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -1825,7 +2818,7 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 id="catManagerTitle" class="text-base font-extrabold text-slate-900">管理消费分类</h3>
-          <p id="catManagerSubtitle" class="text-[11px] text-slate-400">新增分类或编辑已有分类名称与颜色</p>
+          <p id="catManagerSubtitle" class="text-[11px] text-slate-400">新增分类或编辑已有分类名称、Emoji 与颜色</p>
         </div>
         <button id="closeCategoryManagerModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="关闭分类管理">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1845,6 +2838,7 @@
         <div class="flex items-center gap-2">
           <input id="catNameInput" type="text" required placeholder="分类名称（如：宠物、咖啡）"
             class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold focus:outline-none" />
+          <input id="catEmojiInput" type="text" maxlength="8" value="🏷️" aria-label="分类 Emoji" placeholder="Emoji" class="w-14 h-9 rounded-xl border border-slate-200 bg-white text-center text-lg shrink-0" />
           <input id="catColorInput" type="color" value="#0D9488" aria-label="分类颜色"
             class="w-10 h-9 rounded-xl border border-slate-200 bg-white p-0.5 cursor-pointer shrink-0" />
           <button type="submit" id="catSubmitBtn"
@@ -1855,6 +2849,26 @@
       </form>
 
       <div id="categoryListContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Category deletion: migrate existing records to a replacement category -->
+  <div id="categoryDeleteModal" onclick="if(event.target===this) closeCategoryDeleteModal()"
+    class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="bento-card max-w-sm w-full p-5 space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">删除消费分类</h3>
+        <p id="categoryDeleteMessage" class="text-xs text-slate-500 mt-1">请选择替代分类，历史消费将一并迁移。</p>
+      </div>
+      <div>
+        <label for="categoryDeleteReplacement" class="block text-xs font-bold text-slate-600 mb-1.5">迁移到</label>
+        <select id="categoryDeleteReplacement" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none"></select>
+      </div>
+      <p class="text-[11px] text-amber-700 bg-amber-50 rounded-xl p-2.5">确认后，使用该分类的历史消费和快速记账预设都会改为所选分类，此操作无法自动撤销。</p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelCategoryDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">取消</button>
+        <button id="confirmCategoryDeleteBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">迁移并删除</button>
+      </div>
     </div>
   </div>
 
@@ -2066,8 +3080,9 @@
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-          <button id="modalAskDeleteTripBtn" type="button"
+                  <div><label for="modalEditTripMembers" class="block text-xs font-semibold text-slate-600 mb-1">同行成员（逗号/空格分隔）</label><input id="modalEditTripMembers" type="text" class="w-full px-3 py-2 rounded-2xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none" /><p class="text-[10px] text-slate-400 mt-1">移除成员时，已有消费的付款人与分摊记录将保留，避免改变历史 AA。</p></div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button id="modalAskDeleteTripBtn" type="button"
             class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold">
             删除行程
           </button>
@@ -2169,9 +3184,10 @@
       <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/75 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-slate-700">账本图标</span>
-          <span id="modalCurrentIconText" class="text-sm font-bold">🌿</span>
+          <span id="modalCurrentIconText" class="text-sm font-bold">📒</span>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" data-pick-icon="📒" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">📒</button>
           <button type="button" data-pick-icon="🌿" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🌿</button>
           <button type="button" data-pick-icon="🍃" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🍃</button>
           <button type="button" data-pick-icon="🍁" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🍁</button>
@@ -2237,21 +3253,21 @@
       <form id="modalEditMonthlyForm" class="hidden space-y-3">
         <input type="hidden" id="modalMonthlyEditId" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label for="modalMonthlyDate" class="block text-xs font-semibold text-slate-600 mb-1">消费日期</label>
+        <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-end">
+          <div class="min-w-0">
+            <label for="modalMonthlyDate" class="block text-xs font-semibold text-slate-600 mb-1 truncate">消费日期</label>
             <input id="modalMonthlyDate" type="date" required
-              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display focus:outline-none" />
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display appearance-none leading-none focus:outline-none" />
           </div>
-          <div>
-            <label for="modalMonthlyTime" class="block text-xs font-semibold text-slate-600 mb-1">记录时间 (HH:MM)</label>
-            <input id="modalMonthlyTime" type="text" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="14:35"
-              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display focus:outline-none" />
+          <div class="min-w-0">
+            <label for="modalMonthlyTime" class="block text-xs font-semibold text-slate-600 mb-1 truncate">记录时间</label>
+            <input id="modalMonthlyTime" type="text" inputmode="numeric" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="14:35"
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display leading-none focus:outline-none" />
           </div>
-          <div>
-            <label for="modalMonthlyTimePreset" class="block text-xs font-semibold text-slate-600 mb-1">快速选时</label>
+          <div class="min-w-0">
+            <label for="modalMonthlyTimePreset" class="block text-xs font-semibold text-slate-600 mb-1 truncate">快速选择</label>
             <select id="modalMonthlyTimePreset" onchange="applyTimePresetToInput('modalMonthlyTime', this.value)"
-              class="w-full px-2.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display focus:outline-none">
+              class="w-full min-w-0 h-[42px] px-2 sm:px-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display leading-none focus:outline-none">
               <option value="">点选填入...</option>
               <option value="08:00">08:00 早晨</option>
               <option value="09:30">09:30 上午</option>
@@ -2326,21 +3342,21 @@
         <input type="hidden" id="modalTravelEditId" />
         <input type="hidden" id="modalTravelEditTripId" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label for="modalTravelDate" class="block text-xs font-semibold text-slate-600 mb-1">消费日期</label>
+        <div class="grid grid-cols-3 gap-2 sm:gap-2.5 items-end">
+          <div class="min-w-0">
+            <label for="modalTravelDate" class="block text-xs font-semibold text-slate-600 mb-1 truncate">消费日期</label>
             <input id="modalTravelDate" type="date" required
-              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display focus:outline-none" />
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-medium num-display appearance-none leading-none focus:outline-none" />
           </div>
-          <div>
-            <label for="modalTravelTime" class="block text-xs font-semibold text-slate-600 mb-1">记录时间 (HH:MM)</label>
-            <input id="modalTravelTime" type="text" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="14:35"
-              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display focus:outline-none" />
+          <div class="min-w-0">
+            <label for="modalTravelTime" class="block text-xs font-semibold text-slate-600 mb-1 truncate">记录时间</label>
+            <input id="modalTravelTime" type="text" inputmode="numeric" pattern="^([01]\d|2[0-3]):[0-5]\d$" placeholder="14:35"
+              class="w-full min-w-0 h-[42px] px-2.5 sm:px-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm font-semibold num-display leading-none focus:outline-none" />
           </div>
-          <div>
-            <label for="modalTravelTimePreset" class="block text-xs font-semibold text-slate-600 mb-1">快速选时</label>
+          <div class="min-w-0">
+            <label for="modalTravelTimePreset" class="block text-xs font-semibold text-slate-600 mb-1 truncate">快速选择</label>
             <select id="modalTravelTimePreset" onchange="applyTimePresetToInput('modalTravelTime', this.value)"
-              class="w-full px-2.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display focus:outline-none">
+              class="w-full min-w-0 h-[42px] px-2 sm:px-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold num-display leading-none focus:outline-none">
               <option value="">点选填入...</option>
               <option value="08:00">08:00 早晨</option>
               <option value="09:30">09:30 上午</option>
@@ -2438,9 +3454,10 @@
   <!-- APPLICATION JAVASCRIPT                                                -->
   <!-- ===================================================================== -->
   <script>
-    const STORAGE_KEY = 'qing_zhangben_v28_topbar_undo_flow';
+    const STORAGE_KEY = 'qing_zhangben';
 
     const LEGACY_KEYS = [
+      'qing_zhangben_v28_topbar_undo_flow',  
       'qing_zhangben_v24_reset_filters_custom_cats',
       'qing_zhangben_v24_full_filters_compact_rows',
       'qing_zhangben_v23_full_refinement',
@@ -2527,6 +3544,7 @@
         ringClass: 'ring-violet-600'
       }
     };
+    const DEFAULT_BASE_CURRENCY = 'CAD';
 
     const DEFAULT_RATES_TO_CAD = {
       CAD: 1,
@@ -2567,12 +3585,12 @@
     ];
 
     const DEFAULT_TRAVEL_CATEGORIES = [
-      { name: '机票交通', color: '#0EA5E9' },
-      { name: '住宿酒店', color: '#6366F1' },
-      { name: '餐饮美食', color: '#0D9488' },
-      { name: '门票游玩', color: '#10B981' },
-      { name: '购物伴手礼', color: '#F59E0B' },
-      { name: '其他开销', color: '#64748B' }
+      { name: '机票交通', color: '#0EA5E9', emoji: '✈️' },
+      { name: '住宿酒店', color: '#6366F1', emoji: '🏨' },
+      { name: '餐饮美食', color: '#0D9488', emoji: '🍜' },
+      { name: '门票游玩', color: '#10B981', emoji: '🎟️' },
+      { name: '购物伴手礼', color: '#F59E0B', emoji: '🎁' },
+      { name: '其他开销', color: '#64748B', emoji: '📦' }
     ];
 
     const DEFAULT_PRESETS = [
@@ -2706,101 +3724,36 @@
       }
     };
 
-    Chart.register(pieSlicePercentPlugin, barDirectValuePlugin);
-
-    function getTodayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (typeof Chart !== 'undefined' && typeof Chart.register === 'function') {
+      Chart.register(pieSlicePercentPlugin, barDirectValuePlugin);
     }
 
-    function getCurrentTimeHHMM() {
-      const d = new Date();
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    }
-
-    function normalizeHHMM(val) {
-      const s = String(val || '').trim();
-      const match = s.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
-      if (!match) return getCurrentTimeHHMM();
-      return `${String(Number(match[1])).padStart(2, '0')}:${match[2]}`;
-    }
-
-    function applyTimePresetToInput(inputId, presetValue) {
-      if (!presetValue) return;
-      const el = document.getElementById(inputId);
-      if (el) {
-        el.value = presetValue;
-        el.focus();
-      }
-    }
-
-    function getCurrentMonthISO() {
-      return getTodayISO().slice(0, 7);
-    }
-
-    function shiftMonthISO(monthStr, deltaMonths) {
-      const [y, m] = monthStr.split('-').map(Number);
-      const dt = new Date(y, (m - 1) + deltaMonths, 1);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function monthOnlyLabel(monthStr) {
-      const parts = String(monthStr || '').split('-');
-      const mNum = Number(parts[1]);
-      if (!mNum || mNum < 1 || mNum > 12) return monthStr || '';
-      return `${mNum}月`;
-    }
-
-    function shiftDaysISO(dateStr, deltaDays) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, (m - 1), d + deltaDays);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    function calcInclusiveDays(startStr, endStr) {
-      if (!startStr || !endStr) return 1;
-      const [sy, sm, sd] = startStr.split('-').map(Number);
-      const [ey, em, ed] = endStr.split('-').map(Number);
-      const sUtc = Date.UTC(sy, sm - 1, sd);
-      const eUtc = Date.UTC(ey, em - 1, ed);
-      if (eUtc < sUtc) return 1;
-      return Math.floor((eUtc - sUtc) / 86400000) + 1;
-    }
-
+    function getTodayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function getCurrentTimeHHMM() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    function normalizeHHMM(val) { const m = String(val || '').trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/); return m ? `${String(Number(m[1])).padStart(2, '0')}:${m[2]}` : getCurrentTimeHHMM(); }
+    function applyTimePresetToInput(inputId, val) { if (!val) return; const el = document.getElementById(inputId); if (el) { el.value = val; el.focus(); } }
+    function getCurrentMonthISO() { return getTodayISO().slice(0, 7); }
+    function shiftMonthISO(monthStr, delta) { const [y, m] = monthStr.split('-').map(Number); const dt = new Date(y, (m - 1) + delta, 1); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; }
+    function monthOnlyLabel(monthStr) { const mNum = Number(String(monthStr || '').split('-')[1]); return (!mNum || mNum < 1 || mNum > 12) ? (monthStr || '') : `${mNum}月`; }
+    function shiftDaysISO(dateStr, delta) { const [y, m, d] = dateStr.split('-').map(Number); const dt = new Date(y, (m - 1), d + delta); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; }
+    function calcInclusiveDays(s, e) { if (!s || !e) return 1; const [sy, sm, sd] = s.split('-').map(Number); const [ey, em, ed] = e.split('-').map(Number); const diff = Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd); return diff < 0 ? 1 : Math.floor(diff / 86400000) + 1; }
     function normalizeCategoryList(rawList, fallbackList) {
-      if (!Array.isArray(rawList) || !rawList.length) {
-        return fallbackList.map(c => ({ ...c }));
-      }
+      if (!Array.isArray(rawList) || !rawList.length) return fallbackList.map(c => ({ ...c }));
       const out = [];
       rawList.forEach(item => {
-        if (typeof item === 'string') {
-          const name = item.trim();
-          if (name && !out.some(x => x.name === name)) {
-            out.push({ name, color: DEFAULT_CATEGORY_COLORS[name] || '#0D9488' });
-          }
-        } else if (item && typeof item === 'object') {
-          const name = String(item.name || '').trim();
-          if (name && !out.some(x => x.name === name)) {
-            out.push({
-              name,
-              color: item.color || DEFAULT_CATEGORY_COLORS[name] || '#0D9488'
-            });
-          }
-        }
+        if (typeof item === 'string') { const n = item.trim(); if (n && !out.some(x => x.name === n)) out.push({ name: n, color: DEFAULT_CATEGORY_COLORS[n] || '#0D9488' }); }
+        else if (item && typeof item === 'object') { const n = String(item.name || '').trim(); if (n && !out.some(x => x.name === n)) out.push({ name: n, color: item.color || DEFAULT_CATEGORY_COLORS[n] || '#0D9488', emoji: item.emoji }); }
       });
       return out.length ? out : fallbackList.map(c => ({ ...c }));
     }
-
     function getCategoryColor(scope, catName) {
       if (catName === '固定支出') return DEFAULT_CATEGORY_COLORS['固定支出'] || '#8B5CF6';
       const list = scope === 'TRAVEL' ? appState.travelCategories : appState.monthlyCategories;
       const found = (list || []).find(c => c.name === catName);
-      if (found && found.color) return found.color;
-      return DEFAULT_CATEGORY_COLORS[catName] || '#64748B';
+      return (found && found.color) ? found.color : (DEFAULT_CATEGORY_COLORS[catName] || '#64748B');
     }
-
-    function hexToColorDotSymbol(hexColor) {
-      const h = String(hexColor || '').toLowerCase();
+    function hexToColorDotSymbol(hex) {
+      const h = String(hex || '').toLowerCase();
       if (h.includes('10b981') || h.includes('0d9488') || h.includes('059669')) return '🟢';
       if (h.includes('f59e0b') || h.includes('eab308') || h.includes('d97706')) return '🟡';
       if (h.includes('3b82f6') || h.includes('0ea5e9') || h.includes('0284c7')) return '🔵';
@@ -2822,10 +3775,14 @@
         ? String(defaultTrips[0].localCurrency).toUpperCase()
         : 'CAD';
 
-      return {
+      const markDemo = list => (list || []).forEach(item => { item.isDemo = true; });
+      const state = {
+        isDemoData: true,
         activeTab: 'MONTHLY',
         selectedMonth: curMonth,
-        monthlyCurrency: 'CAD',
+        baseCurrency: DEFAULT_BASE_CURRENCY,
+        baseCurr: DEFAULT_BASE_CURRENCY,
+        monthlyCurrency: DEFAULT_BASE_CURRENCY,
         travelViewCurrency: defaultTravelCurr,
         travelCurrencyOverridden: false,
         monthlyUnifiedBarOpen: true,
@@ -2843,12 +3800,8 @@
         monthlyThemeColor: 'blue',
         travelThemeColor: 'yellow',
         ratesToCAD: { ...DEFAULT_RATES_TO_CAD },
-        budgetsByMonth: {
-          [curMonth]: 2600,
-          [m1]: 2500,
-          [m2]: 2400
-        },
-        budgetCurrency: 'CAD',
+        budgetsByMonth: { [curMonth]: 2500, [m1]: 2500, [m2]: 2400 },
+        budgetCurrency: DEFAULT_BASE_CURRENCY,
         monthlyCategories: DEFAULT_MONTHLY_CATEGORIES.map(c => ({ ...c })),
         travelCategories: DEFAULT_TRAVEL_CATEGORIES.map(c => ({ ...c })),
         presets: DEFAULT_PRESETS.map(p => ({ ...p })),
@@ -2923,17 +3876,22 @@
           }
         ]
       };
+      markDemo(state.monthlyExpenses);
+      markDemo(state.fixedBills);
+      (state.trips || []).forEach(trip => { trip.isDemo = true; markDemo(trip.expenses); });
+      return state;
     }
 
     let appState = loadAppState();
     let selectedMonthlyCatPill = 'ALL';
-    let pickerYear = Number((appState.selectedMonth || getCurrentMonthISO()).split('-')[0]) || 2026;
+    let pickerYear = Number((appState.selectedMonth || getCurrentMonthISO()).split('-')[0]) || new Date().getFullYear();
     let activeQuickLogMode = 'MONTHLY';
     let activeCategoryManagerScope = 'MONTHLY';
     let pendingDeleteSpec = null;
     let undoTimerId = null;
     let monthlyDoughnutChart = null;
     let monthlyTrendChart = null;
+    let monthlyCurrencyMiniCharts = [];
     let travelCategoryChart = null;
     let travelDailyChart = null;
 
@@ -2949,24 +3907,32 @@
             }
           }
         }
-        if (!raw) return createDemoState();
+        if (!raw) { const initial = createDemoState(); initial.isDemoData = true; return initial; }
         const parsed = JSON.parse(raw);
+        if (parsed.isDemoData === true) {
+          (parsed.monthlyExpenses || []).forEach(e => { if (/^me-[0-9]+$/.test(String(e.id))) e.isDemo = true; });
+          (parsed.fixedBills || []).forEach(e => { if (/^fb-[0-9]+$/.test(String(e.id))) e.isDemo = true; });
+        }
         const demo = createDemoState();
-        const fallbackCurr = parsed.activeCurrency || parsed.monthlyCurrency || 'CAD';
+        // Every new page load opens the real current month. Historical months
+        // remain available via the month picker during the current session.
+        parsed.selectedMonth = getCurrentMonthISO();
+
+        const resolvedBaseCurr = CURRENCY_META[parsed.baseCurrency]
+          ? parsed.baseCurrency
+          : (CURRENCY_META[parsed.baseCurr] ? parsed.baseCurr : DEFAULT_BASE_CURRENCY);
+
+        const fallbackCurr = parsed.activeCurrency || parsed.monthlyCurrency || resolvedBaseCurr;
 
         const mFilter = parsed.monthlyUnifiedCurrencyFilter ||
           (parsed.monthlyTrendCurrencyFilter && parsed.monthlyTrendCurrencyFilter !== 'ALL' ? parsed.monthlyTrendCurrencyFilter : 'ALL_UNIFIED');
         const tFilter = parsed.travelUnifiedCurrencyFilter ||
           (parsed.travelDailyCurrencyFilter && parsed.travelDailyCurrencyFilter !== 'ALL' ? parsed.travelDailyCurrencyFilter : 'ALL_UNIFIED');
-
-        const mConv = parsed.monthlyUnifiedConvertToHeader !== undefined
-          ? !!parsed.monthlyUnifiedConvertToHeader
-          : (parsed.monthlyTrendConvertToHeader !== undefined ? !!parsed.monthlyTrendConvertToHeader : true);
-
-        const tConv = parsed.travelUnifiedConvertToHeader !== undefined
-          ? !!parsed.travelUnifiedConvertToHeader
-          : (parsed.travelDailyConvertToHeader !== undefined ? !!parsed.travelDailyConvertToHeader : true);
-
+        //const mConv = parsed.monthlyUnifiedConvertToHeader !== undefined ? !!parsed.monthlyUnifiedConvertToHeader : true;
+        //const tConv = parsed.travelUnifiedConvertToHeader !== undefined ? !!parsed.travelUnifiedConvertToHeader : true;
+        const mConv = typeof parsed.monthlyUnifiedConvertToHeader === 'boolean' ? parsed.monthlyUnifiedConvertToHeader : true;
+        const tConv = typeof parsed.travelUnifiedConvertToHeader === 'boolean' ? parsed.travelUnifiedConvertToHeader : true;
+        
         const tripsList = Array.isArray(parsed.trips) ? parsed.trips : [];
         const activeTrip = tripsList.find(t => t.id === parsed.activeTripId) || tripsList[0] || null;
         const overridden = !!parsed.travelCurrencyOverridden;
@@ -2977,6 +3943,9 @@
         return {
           ...demo,
           ...parsed,
+          isDemoData: parsed.isDemoData === true,
+          baseCurrency: resolvedBaseCurr,
+          baseCurr: resolvedBaseCurr,
           monthlyCurrency: parsed.monthlyCurrency || fallbackCurr,
           travelViewCurrency: resolvedTravelCurr,
           travelCurrencyOverridden: overridden,
@@ -3009,11 +3978,39 @@
       }
     }
 
+    function clearDemoRecords() {
+      appState.monthlyExpenses = (appState.monthlyExpenses || []).filter(e => !e.isDemo);
+      appState.fixedBills = (appState.fixedBills || []).filter(e => !e.isDemo);
+      appState.trips = (appState.trips || []).filter(t => !t.isDemo).map(t => ({ ...t, expenses: (t.expenses || []).filter(e => !e.isDemo) }));
+      if (!appState.trips.some(t => t.id === appState.activeTripId)) appState.activeTripId = appState.trips[0]?.id || null;
+      appState.isDemoData = false;
+      saveAppState();
+      renderMonthlyDashboard(); renderTravelDashboard();
+      showToast('已清除标记为演示的记录');
+    }
+
+    function showDemoNoticeOnce() {
+      if (!appState.isDemoData || sessionStorage.getItem('ledgerDemoNoticeShown')) return;
+      sessionStorage.setItem('ledgerDemoNoticeShown', '1');
+      if (!document.getElementById('clearDemoOnlyBtn')) {
+        const btn = document.createElement('button');
+        btn.id = 'clearDemoOnlyBtn'; btn.type = 'button';
+        btn.textContent = '清除演示记录';
+        btn.className = 'rounded-xl bg-amber-100 text-amber-900 px-3 py-2 text-xs font-bold';
+        btn.addEventListener('click', () => { if (confirm('只删除标记为演示的消费、固定支出和行程？请先备份。')) { clearDemoRecords(); btn.remove(); } });
+        document.getElementById('toggleFxPanelBtn')?.parentElement?.appendChild(btn);
+      }
+      setTimeout(() => showToast('当前账本包含演示数据。可在数据管理中备份，或使用清除演示数据按钮。'), 400);
+    }
+
     function saveAppState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        return true;
       } catch (e) {
-        showToast('本地存储空间不足，请先导出 JSON 备份', 'error');
+        console.error('Ledger save failed:', e);
+        showToast('保存失败：浏览器本地存储不可用或空间不足。当前改动可能在刷新后丢失，请立即导出 JSON 备份。', 'error');
+        return false;
       }
     }
 
@@ -3184,7 +4181,7 @@
             </div>
             <div class="text-[11px] text-slate-400 num-display mt-0.5">${escapeHtml(rec.deletedAt || '')}</div>
           </div>
-          <button type="button" onclick="restoreDeletedRecordById('${rec.id}')"
+          <button type="button" onclick="restoreDeletedRecordById(${jsStringArg(rec.id)})"
             class="px-3 py-1.5 rounded-xl theme-primary-btn text-xs font-bold shrink-0">
             撤回
           </button>
@@ -3211,88 +4208,138 @@
       }).join('');
     }
 
+    // function syncAllCategorySelectors() {
+    //   const mCats = appState.monthlyCategories || DEFAULT_MONTHLY_CATEGORIES;
+    //   const tCats = appState.travelCategories || DEFAULT_TRAVEL_CATEGORIES;
+
+    //   const mOptionsHtml = buildCategoryOptionsHtml(mCats, 'MONTHLY');
+    //   const mCatSel = document.getElementById('monthlyCategoryInput');
+    //   const prevMCat = mCatSel.value;
+    //   mCatSel.innerHTML = mOptionsHtml;
+    //   if (mCats.some(c => c.name === prevMCat)) mCatSel.value = prevMCat;
+
+    //   const qlMCatSel = document.getElementById('qlMonthlyCategory');
+    //   const prevQlMCat = qlMCatSel.value;
+    //   qlMCatSel.innerHTML = mOptionsHtml;
+    //   if (mCats.some(c => c.name === prevQlMCat)) qlMCatSel.value = prevQlMCat;
+
+    //   const modalMCatSel = document.getElementById('modalMonthlyCategory');
+    //   const prevModalMCat = modalMCatSel.value;
+    //   modalMCatSel.innerHTML = mOptionsHtml;
+    //   if (mCats.some(c => c.name === prevModalMCat)) modalMCatSel.value = prevModalMCat;
+
+    //   const newPresetCatSel = document.getElementById('newPresetCategory');
+    //   newPresetCatSel.innerHTML = mOptionsHtml;
+
+    //   const tOptionsHtml = buildCategoryOptionsHtml(tCats, 'TRAVEL');
+    //   const tCatSel = document.getElementById('travelCategorySelect');
+    //   const prevTCat = tCatSel.value;
+    //   tCatSel.innerHTML = tOptionsHtml;
+    //   if (tCats.some(c => c.name === prevTCat)) tCatSel.value = prevTCat;
+
+    //   const qlTCatSel = document.getElementById('qlTravelCategory');
+    //   const prevQlTCat = qlTCatSel.value;
+    //   qlTCatSel.innerHTML = tOptionsHtml;
+    //   if (tCats.some(c => c.name === prevQlTCat)) qlTCatSel.value = prevQlTCat;
+
+    //   const modalTCatSel = document.getElementById('modalTravelCategory');
+    //   const prevModalTCat = modalTCatSel.value;
+    //   modalTCatSel.innerHTML = tOptionsHtml;
+    //   if (tCats.some(c => c.name === prevModalTCat)) modalTCatSel.value = prevModalTCat;
+
+    //   const tFilterSel = document.getElementById('travelFilterCategorySelect');
+    //   const prevTFilter = tFilterSel.value || 'ALL';
+    //   tFilterSel.innerHTML = `<option value="ALL">全部分类</option>` + tOptionsHtml;
+    //   if (prevTFilter === 'ALL' || tCats.some(c => c.name === prevTFilter)) {
+    //     tFilterSel.value = prevTFilter;
+    //   } else {
+    //     tFilterSel.value = 'ALL';
+    //   }
+
+    //   const pillsWrap = document.getElementById('monthlyCategoryPills');
+    //   if (!mCats.some(c => c.name === selectedMonthlyCatPill) && selectedMonthlyCatPill !== 'ALL') {
+    //     selectedMonthlyCatPill = 'ALL';
+    //   }
+    //   pillsWrap.innerHTML = [
+    //     `<button type="button" data-cat-pill="ALL" class="cat-pill-btn px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${
+    //       selectedMonthlyCatPill === 'ALL' ? 'theme-primary-btn font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'
+    //     }">全部</button>`,
+    //     ...mCats.map(c => {
+    //       const active = selectedMonthlyCatPill === c.name;
+    //       const color = c.color || '#0D9488';
+    //       return `<button type="button" data-cat-pill="${escapeHtml(c.name)}" class="cat-pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${
+    //         active ? 'theme-primary-btn font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'
+    //       }"><span class="w-2 h-2 rounded-full shrink-0" style="background:${active ? '#FFFFFF' : escapeHtml(color)}"></span><span>${escapeHtml(c.emoji || "🏷️")} ${escapeHtml(c.name)}</span></button>`;
+    //     })
+    //   ].join('');
+
+    //   pillsWrap.querySelectorAll('.cat-pill-btn').forEach(btn => {
+    //     btn.addEventListener('click', () => {
+    //       selectedMonthlyCatPill = btn.getAttribute('data-cat-pill') || 'ALL';
+    //       syncAllCategorySelectors();
+    //       renderMonthlyLedger(appState.selectedMonth);
+    //     });
+    //   });
+    // }
+
     function syncAllCategorySelectors() {
       const mCats = appState.monthlyCategories || DEFAULT_MONTHLY_CATEGORIES;
       const tCats = appState.travelCategories || DEFAULT_TRAVEL_CATEGORIES;
+      const mNames = new Set(mCats.map(c => c.name));
+      const tNames = new Set(tCats.map(c => c.name));
+      const mHtml = buildCategoryOptionsHtml(mCats, 'MONTHLY');
+      const tHtml = buildCategoryOptionsHtml(tCats, 'TRAVEL');
 
-      const mOptionsHtml = buildCategoryOptionsHtml(mCats, 'MONTHLY');
-      const mCatSel = document.getElementById('monthlyCategoryInput');
-      const prevMCat = mCatSel.value;
-      mCatSel.innerHTML = mOptionsHtml;
-      if (mCats.some(c => c.name === prevMCat)) mCatSel.value = prevMCat;
+      const fill = (id, html, valid, includeAll = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value || (includeAll ? 'ALL' : '');
+        el.innerHTML = (includeAll ? '<option value="ALL">全部分类</option>' : '') + html;
+        el.value = (includeAll && prev === 'ALL') || valid.has(prev) ? prev : (includeAll ? 'ALL' : el.value);
+      };
 
-      const qlMCatSel = document.getElementById('qlMonthlyCategory');
-      const prevQlMCat = qlMCatSel.value;
-      qlMCatSel.innerHTML = mOptionsHtml;
-      if (mCats.some(c => c.name === prevQlMCat)) qlMCatSel.value = prevQlMCat;
-
-      const modalMCatSel = document.getElementById('modalMonthlyCategory');
-      const prevModalMCat = modalMCatSel.value;
-      modalMCatSel.innerHTML = mOptionsHtml;
-      if (mCats.some(c => c.name === prevModalMCat)) modalMCatSel.value = prevModalMCat;
-
-      const newPresetCatSel = document.getElementById('newPresetCategory');
-      newPresetCatSel.innerHTML = mOptionsHtml;
-
-      const tOptionsHtml = buildCategoryOptionsHtml(tCats, 'TRAVEL');
-      const tCatSel = document.getElementById('travelCategorySelect');
-      const prevTCat = tCatSel.value;
-      tCatSel.innerHTML = tOptionsHtml;
-      if (tCats.some(c => c.name === prevTCat)) tCatSel.value = prevTCat;
-
-      const qlTCatSel = document.getElementById('qlTravelCategory');
-      const prevQlTCat = qlTCatSel.value;
-      qlTCatSel.innerHTML = tOptionsHtml;
-      if (tCats.some(c => c.name === prevQlTCat)) qlTCatSel.value = prevQlTCat;
-
-      const modalTCatSel = document.getElementById('modalTravelCategory');
-      const prevModalTCat = modalTCatSel.value;
-      modalTCatSel.innerHTML = tOptionsHtml;
-      if (tCats.some(c => c.name === prevModalTCat)) modalTCatSel.value = prevModalTCat;
-
-      const tFilterSel = document.getElementById('travelFilterCategorySelect');
-      const prevTFilter = tFilterSel.value || 'ALL';
-      tFilterSel.innerHTML = `<option value="ALL">全部分类</option>` + tOptionsHtml;
-      if (prevTFilter === 'ALL' || tCats.some(c => c.name === prevTFilter)) {
-        tFilterSel.value = prevTFilter;
-      } else {
-        tFilterSel.value = 'ALL';
-      }
+      ['monthlyCategoryInput', 'qlMonthlyCategory', 'modalMonthlyCategory', 'newPresetCategory']
+        .forEach(id => fill(id, mHtml, mNames));
+      ['travelCategorySelect', 'qlTravelCategory', 'modalTravelCategory']
+        .forEach(id => fill(id, tHtml, tNames));
+      fill('travelFilterCategorySelect', tHtml, tNames, true);
 
       const pillsWrap = document.getElementById('monthlyCategoryPills');
-      if (!mCats.some(c => c.name === selectedMonthlyCatPill) && selectedMonthlyCatPill !== 'ALL') {
-        selectedMonthlyCatPill = 'ALL';
-      }
+      if (!pillsWrap) return;
+      if (selectedMonthlyCatPill !== 'ALL' && selectedMonthlyCatPill !== '固定支出' && !mNames.has(selectedMonthlyCatPill)) selectedMonthlyCatPill = 'ALL';
+
+      const pillCls = active => active
+        ? 'theme-primary-btn font-bold'
+        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold';
+
       pillsWrap.innerHTML = [
-        `<button type="button" data-cat-pill="ALL" class="cat-pill-btn px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${
-          selectedMonthlyCatPill === 'ALL' ? 'theme-primary-btn font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'
-        }">全部</button>`,
+        `<button type="button" data-cat-pill="ALL" class="cat-pill-btn px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${pillCls(selectedMonthlyCatPill === 'ALL')}">全部</button>`,
+        `<button type="button" data-cat-pill="固定支出" class="cat-pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${pillCls(selectedMonthlyCatPill === '固定支出')}">📌 固定支出</button>`,
         ...mCats.map(c => {
           const active = selectedMonthlyCatPill === c.name;
-          const color = c.color || '#0D9488';
-          return `<button type="button" data-cat-pill="${escapeHtml(c.name)}" class="cat-pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${
-            active ? 'theme-primary-btn font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'
-          }"><span class="w-2 h-2 rounded-full shrink-0" style="background:${active ? '#FFFFFF' : escapeHtml(color)}"></span><span>${escapeHtml(c.name)}</span></button>`;
+          const dot = active ? '#FFFFFF' : escapeHtml(c.color || '#0D9488');
+          return `<button type="button" data-cat-pill="${escapeHtml(c.name)}" class="cat-pill-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs shrink-0 transition-colors ${pillCls(active)}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${dot}"></span><span>${escapeHtml(c.emoji || "🏷️")} ${escapeHtml(c.name)}</span></button>`;
         })
       ].join('');
 
-      pillsWrap.querySelectorAll('.cat-pill-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+      if (!pillsWrap.dataset.bound) {
+        pillsWrap.dataset.bound = '1';
+        pillsWrap.addEventListener('click', e => {
+          const btn = e.target.closest('.cat-pill-btn');
+          if (!btn) return;
           selectedMonthlyCatPill = btn.getAttribute('data-cat-pill') || 'ALL';
           syncAllCategorySelectors();
           renderMonthlyLedger(appState.selectedMonth);
         });
-      });
+      }
     }
 
     function openCategoryManagerModal(scope) {
       activeCategoryManagerScope = scope === 'TRAVEL' ? 'TRAVEL' : 'MONTHLY';
       closeAllPopovers();
       const isTravel = activeCategoryManagerScope === 'TRAVEL';
-      document.getElementById('catManagerTitle').textContent =
-        isTravel ? '管理旅行消费分类' : '管理月度消费分类';
-      document.getElementById('catManagerSubtitle').textContent =
-        isTravel ? '独立维护当前旅行分类的名称与颜色，并同步历史明细与图表' : '独立维护当前月度分类的名称与颜色，并同步历史明细与图表';
+      document.getElementById('catManagerTitle').textContent = isTravel ? '管理旅行消费分类' : '管理月度消费分类';
+      document.getElementById('catManagerSubtitle').textContent = isTravel ? '独立维护当前旅行分类的名称与颜色，并同步历史明细与图表' : '独立维护当前月度分类的名称与颜色，并同步历史明细与图表';
       resetCategoryForm();
       renderCategoryManagerList();
       document.getElementById('categoryManagerModal').classList.remove('hidden');
@@ -3310,20 +4357,91 @@
       document.getElementById('catSubmitBtn').textContent = '添加';
       document.getElementById('cancelCatEditBtn').classList.add('hidden');
       document.getElementById('catNameInput').value = '';
+      document.getElementById('catEmojiInput').value = '🏷️';
       document.getElementById('catColorInput').value = activeCategoryManagerScope === 'TRAVEL' ? '#0EA5E9' : '#0D9488';
     }
 
     function startEditCategoryItem(name) {
       const list = activeCategoryManagerScope === 'TRAVEL' ? appState.travelCategories : appState.monthlyCategories;
-      const found = list.find(c => c.name === name);
-      if (!found) return;
+      const found = list.find(c => c.name === name); if (!found) return;
       document.getElementById('catEditingOldName').value = found.name;
       document.getElementById('catFormModeLabel').textContent = `编辑分类：${found.name}`;
       document.getElementById('catSubmitBtn').textContent = '保存';
       document.getElementById('cancelCatEditBtn').classList.remove('hidden');
       document.getElementById('catNameInput').value = found.name;
       document.getElementById('catColorInput').value = found.color || '#0D9488';
+      document.getElementById('catEmojiInput').value = found.emoji || '🏷️';
       document.getElementById('catNameInput').focus();
+    }
+
+    let pendingCategoryDeleteName = '';
+
+    function requestDeleteCategory(name) {
+      const list = activeCategoryManagerScope === 'TRAVEL' ? appState.travelCategories : appState.monthlyCategories;
+      if (!list.some(c => c.name === name)) return;
+      if (list.length <= 1) {
+        showToast('至少保留一个消费分类，请先新增其他分类', 'error');
+        return;
+      }
+      pendingCategoryDeleteName = name;
+      const replacement = document.getElementById('categoryDeleteReplacement');
+      const options = list.filter(c => c.name !== name);
+      replacement.innerHTML = options.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.emoji || '🏷️')} ${escapeHtml(c.name)}</option>`).join('');
+      const preferred = activeCategoryManagerScope === 'TRAVEL' ? '其他开销' : '其他杂项';
+      replacement.value = options.some(c => c.name === preferred) ? preferred : options[0].name;
+      document.getElementById('categoryDeleteMessage').textContent = `删除「${name}」后，所有使用该分类的历史记录将迁移到所选分类。`;
+      document.getElementById('categoryDeleteModal').classList.remove('hidden');
+    }
+
+    function closeCategoryDeleteModal() {
+      document.getElementById('categoryDeleteModal').classList.add('hidden');
+      pendingCategoryDeleteName = '';
+    }
+
+    function confirmDeleteCategory() {
+      const oldName = pendingCategoryDeleteName;
+      const newName = document.getElementById('categoryDeleteReplacement').value;
+      if (!oldName || !newName || oldName === newName) return;
+      const isTravel = activeCategoryManagerScope === 'TRAVEL';
+      const list = isTravel ? appState.travelCategories : appState.monthlyCategories;
+      const index = list.findIndex(c => c.name === oldName);
+      if (index < 0 || !list.some(c => c.name === newName)) {
+        closeCategoryDeleteModal();
+        showToast('分类状态已变化，请重新操作', 'error');
+        return;
+      }
+
+      let migrated = 0;
+      const migrate = item => {
+        if (item && item.category === oldName) { item.category = newName; migrated++; }
+      };
+      if (isTravel) {
+        (appState.trips || []).forEach(trip => (trip.expenses || []).forEach(migrate));
+        (appState.travelPresets || []).forEach(migrate);
+      } else {
+        (appState.monthlyExpenses || []).forEach(migrate);
+        (appState.presets || []).forEach(migrate);
+      }
+      // Also migrate items in Recently Deleted so restoring them later cannot
+      // reintroduce a category that has already been removed.
+      (appState.recentlyDeleted || []).forEach(record => {
+        const payload = record && record.payload;
+        if (!payload) return;
+        if (isTravel && payload.kind === 'TRAVEL_EXPENSE') migrate(payload.item);
+        if (isTravel && payload.kind === 'TRAVEL_PRESET') migrate(payload.preset);
+        if (!isTravel && payload.kind === 'MONTHLY_EXPENSE') migrate(payload.item);
+        if (!isTravel && payload.kind === 'MONTHLY_PRESET') migrate(payload.preset);
+        if (isTravel && payload.kind === 'TRIP' && payload.trip) (payload.trip.expenses || []).forEach(migrate);
+      });
+      list.splice(index, 1);
+      saveAppState();
+      closeCategoryDeleteModal();
+      if (document.getElementById('catEditingOldName').value === oldName) resetCategoryForm();
+      renderCategoryManagerList();
+      syncAllCategorySelectors();
+      if (isTravel) renderTravelDashboard();
+      else renderMonthlyDashboard();
+      showToast(`已将 ${migrated} 条记录/预设迁移至「${newName}」，并删除「${oldName}」`);
     }
 
     function renderCategoryManagerList() {
@@ -3332,13 +4450,20 @@
       container.innerHTML = list.map(cat => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-white">
           <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-base shrink-0">${escapeHtml(cat.emoji || '🏷️')}</span>
             <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10" style="background:${escapeHtml(cat.color || '#0D9488')}"></span>
             <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(cat.name)}</span>
           </div>
-          <button type="button" onclick="startEditCategoryItem('${escapeHtml(cat.name)}')"
-            class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
-            编辑
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="startEditCategoryItem(${jsStringArg(cat.name)})"
+              class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              编辑
+            </button>
+            <button type="button" onclick="requestDeleteCategory(${jsStringArg(cat.name)})" aria-label="删除分类 ${escapeHtml(cat.name)}" title="删除分类并迁移历史记录"
+              class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+              删除
+            </button>
+          </div>
         </div>
       `).join('');
     }
@@ -3347,13 +4472,12 @@
       closeAllPopovers();
       if (appState.activeTab === 'TRAVEL') {
         appState.travelUnifiedCurrencyFilter = 'ALL_UNIFIED';
+        appState.travelCurrencyOverridden = false; // 可选：仅取消当前页临时币种覆盖
         document.getElementById('travelFilterCategorySelect').value = 'ALL';
         document.getElementById('travelFilterCurrencySelect').value = 'ALL';
         document.getElementById('travelStartDateFilter').value = '';
         document.getElementById('travelEndDateFilter').value = '';
-        saveAppState();
-        renderTravelDashboard();
-        showToast('已重置旅行页所有筛选条件');
+        saveAppState(); renderTravelDashboard(); showToast('已重置旅行页所有筛选条件');
       } else {
         appState.monthlyUnifiedCurrencyFilter = 'ALL_UNIFIED';
         selectedMonthlyCatPill = 'ALL';
@@ -3362,12 +4486,11 @@
         document.getElementById('clearMonthlySearchBtn').classList.add('hidden');
         document.getElementById('monthlyStartDateFilter').value = '';
         document.getElementById('monthlyEndDateFilter').value = '';
-        saveAppState();
-        renderMonthlyDashboard();
-        showToast('已重置月度页所有筛选条件');
+        saveAppState(); renderMonthlyDashboard(); showToast('已重置月度页所有筛选条件');
       }
     }
-
+    
+    /* THEME & ICON */
     function getSymbol(code) {
       return (CURRENCY_META[code] && CURRENCY_META[code].symbol) || (code + ' ');
     }
@@ -3394,37 +4517,146 @@
       return `${val < 0 ? '-' : ''}${getSymbol(currency)}${formatted}`;
     }
 
-    function toCAD(amount, currency) {
+    // function toCAD(amount, currency) {
+    //   const val = Number(amount);
+    //   if (!Number.isFinite(val)) return 0;
+    //   if (currency === 'CAD') return val;
+    //   const r = appState.ratesToCAD[currency] ?? DEFAULT_RATES_TO_CAD[currency] ?? 1;
+    //   return val * r;
+    // }
+
+    // function fromCAD(cadAmount, targetCurrency) {
+    //   const val = Number(cadAmount);
+    //   if (!Number.isFinite(val)) return 0;
+    //   if (targetCurrency === 'CAD') return val;
+    //   const r = appState.ratesToCAD[targetCurrency] ?? DEFAULT_RATES_TO_CAD[targetCurrency] ?? 1;
+    //   return r > 0 ? val / r : 0;
+    // }
+
+    // function convertBetween(amount, fromCurr, toCurr) {
+    //   if (fromCurr === toCurr) return Number(amount) || 0;
+    //   return fromCAD(toCAD(amount, fromCurr), toCurr);
+    // }
+
+    /* ===================================================================== */
+    /* BASE CURRENCY & CROSS-RATE CONVERSION (CORE FIX)                      */
+    /* ===================================================================== */
+    function getBaseCurrency() {
+      const code = String(appState?.baseCurrency || appState?.baseCurr || DEFAULT_BASE_CURRENCY).toUpperCase();
+      return CURRENCY_META[code] ? code : DEFAULT_BASE_CURRENCY;
+    }
+
+    // All stored exchange rates remain CAD-denominated, regardless of the display base.
+    function getRateToCAD(currency) {
+      const code = CURRENCY_META[currency] ? currency : DEFAULT_BASE_CURRENCY;
+      if (code === 'CAD') return 1;
+      const rate = Number(appState.ratesToCAD?.[code] ?? DEFAULT_RATES_TO_CAD[code]);
+      if (!Number.isFinite(rate) || rate <= 0) throw new Error(`Invalid CAD rate for ${code}`);
+      return rate;
+    }
+
+    function convertToCAD(amount, currency) {
+      return (Number(amount) || 0) * getRateToCAD(currency);
+    }
+
+    function getRateToBase(currency) {
+      const baseCurr = getBaseCurrency();
+      const curr = CURRENCY_META[currency] ? currency : baseCurr;
+      if (curr === baseCurr) return 1;
+      const rCurr = getRateToCAD(curr);
+      const rBase = getRateToCAD(baseCurr);
+      return rCurr / rBase;
+    }
+
+    function toBaseCurrency(amount, currency) {
       const val = Number(amount);
       if (!Number.isFinite(val)) return 0;
-      if (currency === 'CAD') return val;
-      const r = appState.ratesToCAD[currency] ?? DEFAULT_RATES_TO_CAD[currency] ?? 1;
-      return val * r;
+      return val * getRateToBase(currency);
     }
 
-    function fromCAD(cadAmount, targetCurrency) {
-      const val = Number(cadAmount);
+    function fromBaseCurrency(baseAmount, targetCurrency) {
+      const val = Number(baseAmount);
       if (!Number.isFinite(val)) return 0;
-      if (targetCurrency === 'CAD') return val;
-      const r = appState.ratesToCAD[targetCurrency] ?? DEFAULT_RATES_TO_CAD[targetCurrency] ?? 1;
-      return r > 0 ? val / r : 0;
+      const rate = getRateToBase(targetCurrency);
+      return rate > 0 ? val / rate : 0;
     }
+
+    function toCAD(amount, currency) { return convertToCAD(amount, currency); }
+    function convertToBase(amount, currency) { return toBaseCurrency(amount, currency); }
+    function fromCAD(amount, targetCurrency) { return fromBaseCurrency(amount, targetCurrency); }
 
     function convertBetween(amount, fromCurr, toCurr) {
-      if (fromCurr === toCurr) return Number(amount) || 0;
-      return fromCAD(toCAD(amount, fromCurr), toCurr);
+      const from = CURRENCY_META[fromCurr] ? fromCurr : getBaseCurrency();
+      const to = CURRENCY_META[toCurr] ? toCurr : getBaseCurrency();
+      if (from === to) return Number(amount) || 0;
+      return fromBaseCurrency(toBaseCurrency(amount, from), to);
+    }
+
+    function syncBaseCurrencySymbols() {
+      const baseCurr = getBaseCurrency();
+      const sym = getSymbol(baseCurr);
+
+      document.querySelectorAll('[data-base-symbol]').forEach(el => {
+        el.textContent = sym;
+      });
+
+      const sel = document.getElementById('settingBaseCurr');
+      if (sel && sel.value !== baseCurr) {
+        sel.value = baseCurr;
+      }
+
+      if (typeof renderFxPanel === 'function' && !document.getElementById('fxDrawerPanel')?.classList.contains('hidden')) {
+        renderFxPanel();
+      } else if (typeof recalcFxConverter === 'function') {
+        recalcFxConverter();
+      }
+    }
+
+    function applyBaseCurrency(newBaseCurr, { syncScopes = true } = {}) {
+      if (!CURRENCY_META[newBaseCurr]) return;
+      const oldBaseCurr = getBaseCurrency();
+
+      // Never rewrite stored budgets when changing the display base.
+      // budgetCurrency describes their original stored denomination.
+
+      appState.baseCurrency = newBaseCurr;
+      appState.baseCurr = newBaseCurr;
+
+      if (syncScopes) {
+        appState.monthlyCurrency = newBaseCurr;
+        if (!appState.travelCurrencyOverridden) {
+          const trip = getCurrentTrip();
+          appState.travelViewCurrency = trip?.localCurrency || newBaseCurr;
+        }
+      }
+
+      saveAppState();
+      syncBaseCurrencySymbols();
+      syncFxSourceCurrency();
+      renderTopCurrencyDropdown();
+
+      const qlMCurr = document.getElementById('qlMonthlyCurrency');
+      if (qlMCurr) qlMCurr.value = getActivePageCurrency('MONTHLY');
+
+      const mInputCurr = document.getElementById('monthlyCurrencyInput');
+      if (mInputCurr) mInputCurr.value = getActivePageCurrency('MONTHLY');
+
+      renderMonthlyDashboard();
+      renderTravelDashboard();
+      if (appState.activeTab === 'MONTHLY') renderMonthlyDashboard();
     }
 
     function getActivePageCurrency(scope = null) {
+      const baseCurr = getBaseCurrency();
       const targetScope = scope || (appState.activeTab === 'TRAVEL' ? 'TRAVEL' : 'MONTHLY');
       if (targetScope === 'TRAVEL') {
         const trip = getCurrentTrip();
         if (!appState.travelCurrencyOverridden && trip && trip.localCurrency && CURRENCY_META[trip.localCurrency]) {
           return trip.localCurrency;
         }
-        return CURRENCY_META[appState.travelViewCurrency] ? appState.travelViewCurrency : (trip?.localCurrency || 'CAD');
+        return CURRENCY_META[appState.travelViewCurrency] ? appState.travelViewCurrency : (trip?.localCurrency || baseCurr);
       }
-      return CURRENCY_META[appState.monthlyCurrency] ? appState.monthlyCurrency : 'CAD';
+      return CURRENCY_META[appState.monthlyCurrency] ? appState.monthlyCurrency : baseCurr;
     }
 
     function setScopedCurrency(currCode, scope = null, markOverride = true) {
@@ -3435,11 +4667,18 @@
         appState.travelCurrencyOverridden = !!markOverride;
       } else {
         appState.monthlyCurrency = currCode;
-        appState.budgetCurrency = currCode;
       }
+      saveAppState?.();
       renderTopCurrencyDropdown();
       const qlSel = document.getElementById('qlMonthlyCurrency');
       if (qlSel) qlSel.value = getActivePageCurrency('MONTHLY');
+
+      // 补上重绘，避免切换作用域币种后 KPI 卡停留在旧值
+      if (targetScope === 'TRAVEL') {
+        if (appState.activeTab === 'TRAVEL') renderTravelDashboard?.();
+      } else if (appState.activeTab === 'MONTHLY') {
+        renderMonthlyDashboard?.();
+      }
     }
 
     function renderTopCurrencyDropdown() {
@@ -3452,7 +4691,7 @@
       menuEl.innerHTML = Object.entries(CURRENCY_META).map(([code, meta]) => {
         const isSel = code === activeCurr;
         return `
-          <button type="button" onclick="pickTopCurrency('${code}')"
+          <button type="button" onclick="pickTopCurrency(${jsStringArg(code)})"
             class="w-full text-left px-3 py-2 rounded-xl text-xs font-extrabold num-display flex items-center justify-between transition-colors ${
               isSel ? 'theme-soft-badge' : 'text-slate-700 hover:bg-slate-50'
             }">
@@ -3481,11 +4720,18 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // JSON string literals, then HTML-escaped for safe use inside quoted attributes.
+    // This prevents apostrophes, quotes, backslashes and line breaks from breaking inline handlers.
+    function jsStringArg(value) {
+      return escapeHtml(JSON.stringify(String(value ?? '')));
     }
 
     function showToast(msg, type = 'info') {
@@ -3502,8 +4748,44 @@
       }, 2000);
     }
 
+    /* THEME & ICON */
     function applyAppIcon(emoji) {
-      const icon = emoji || '🌿';
+      const icon = emoji || '📒';
+      appState.appIcon = icon;
+      document.getElementById('headerIconBadge').textContent = icon;
+      document.getElementById('modalCurrentIconText').textContent = icon;
+
+      // 1. 桌面浏览器标签页 favicon 继续用 SVG（清晰、体积小）
+      const svg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0F766E"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="32">${icon}</text></svg>`
+      );
+      const faviconEl = document.getElementById('app-favicon');
+      if (faviconEl) faviconEl.href = `data:image/svg+xml,${svg}`;
+
+      // 2. iOS apple-touch-icon 用 Canvas 转成 180x180 PNG
+      const appleIconEl = document.getElementById('app-apple-touch-icon');
+      if (appleIconEl) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        // 画背景（iOS 会自己裁圆角，这里直接铺满方底更稳）
+        ctx.fillStyle = '#0F766E';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 居中画 emoji
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.fillText(icon, 90, 96);
+
+        appleIconEl.href = canvas.toDataURL('image/png');
+      }
+    }
+
+    function applyAppIcon2(emoji) {
+      const icon = emoji || '📒';
       appState.appIcon = icon;
       document.getElementById('headerIconBadge').textContent = icon;
       document.getElementById('modalCurrentIconText').textContent = icon;
@@ -3680,7 +4962,7 @@
         const isSelected = mStr === selectedM;
         const isCur = mStr === curM;
         html.push(`
-          <button type="button" onclick="pickDirectMonth('${mStr}')"
+          <button type="button" onclick="pickDirectMonth(${jsStringArg(mStr)})"
             style="${isSelected ? `background:${tok.accent};color:#fff;` : ''}"
             class="py-1.5 rounded-xl text-xs font-bold num-display transition-colors ${
               isSelected
@@ -3797,7 +5079,7 @@
       const curr = item.currency || 'CAD';
       const amt = Number(item.amount) || 0;
       const scopedVal = toScopedCurrencyAmount(amt, curr, 'MONTHLY');
-      const cadVal = toCAD(amt, curr);
+      
       const timeStr = item.time || '';
       const payerStr = (item.payer || '').trim();
       const splitArr = Array.isArray(item.participants) ? item.participants.filter(Boolean) : [];
@@ -3807,7 +5089,7 @@
         optionalInfoHtml = `
           <div class="pt-2 border-t border-slate-200/70 space-y-1">
             ${payerStr ? `<div class="flex justify-between"><span class="text-slate-500">垫付人</span><span class="font-bold text-slate-800">${escapeHtml(payerStr)}</span></div>` : ''}
-            ${splitArr.length > 0 ? `<div class="flex justify-between"><span class="text-slate-500">分摊成员</span><span class="font-bold text-slate-800">${escapeHtml(splitArr.join('、'))}</span></div>` : ''}
+            ${splitArr.length > 0 ? `<div class="flex justify-between"><span class="text-slate-500">分摊成员</span><span class="font-bold text-slate-800">${escapeHtml(splitArr.join('、'))}</span></div><div class="flex justify-between"><span class="text-slate-500">人均金额（${splitArr.length}人）</span><span class="font-extrabold text-slate-900 num-display">${formatAmount(amt / splitArr.length, curr)}</span></div>` : ''}
           </div>
         `;
       }
@@ -3818,7 +5100,7 @@
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/75 space-y-2">
           <div class="flex justify-between"><span class="text-slate-500">消费金额</span><span class="font-extrabold text-slate-900 num-display">${formatAmount(amt, curr)} (${curr})</span></div>
           <div class="flex justify-between"><span class="text-slate-500">折合 ${mCurr}</span><span class="font-extrabold theme-accent-icon num-display">${formatAmount(scopedVal, mCurr)}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">折合基准（CAD）</span><span class="font-bold text-slate-700 num-display">${formatAmount(cadVal, 'CAD')}</span></div>
+          
           <div class="flex justify-between"><span class="text-slate-500">消费分类</span><span class="font-bold text-slate-800">${escapeHtml(item.category || '其他杂项')}</span></div>
           <div class="flex justify-between"><span class="text-slate-500">记录时间</span><span class="font-bold text-slate-800 num-display">${escapeHtml(item.date || '')}${timeStr ? ` · ${escapeHtml(timeStr)}` : ''}</span></div>
           ${optionalInfoHtml}
@@ -3830,11 +5112,11 @@
       `;
 
       document.getElementById('itemDetailActions').innerHTML = `
-        <button type="button" onclick="closeItemDetailModal(); deleteMonthly('${item.id}');"
+        <button type="button" onclick="closeItemDetailModal(); deleteMonthly(${jsStringArg(item.id)});"
           class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold">
           删除
         </button>
-        <button type="button" onclick="closeItemDetailModal(); openEditMonthlyModal('${item.id}');"
+        <button type="button" onclick="closeItemDetailModal(); openEditMonthlyModal(${jsStringArg(item.id)});"
           class="px-4 py-2 rounded-xl theme-primary-btn text-xs font-bold">
           编辑记录
         </button>
@@ -3864,15 +5146,15 @@
       `;
 
       document.getElementById('itemDetailActions').innerHTML = `
-        <button type="button" onclick="closeItemDetailModal(); toggleFixedPaid('${bill.id}');"
+        <button type="button" onclick="closeItemDetailModal(); toggleFixedPaid(${jsStringArg(bill.id)});"
           class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold">
           ${bill.paid ? '标记为未缴' : '标记为已缴'}
-        <button type="button" onclick="closeItemDetailModal(); openFixedEditModal('${bill.id}');"
+        </button>
+        <button type="button" onclick="closeItemDetailModal(); openFixedEditModal(${jsStringArg(bill.id)});"
           class="px-4 py-2 rounded-xl theme-primary-btn text-xs font-bold">
           编辑
-        </button>
-        </button>
-        <button type="button" onclick="closeItemDetailModal(); deleteFixedBill('${bill.id}');"
+                  </button>
+          <button type="button" onclick="closeItemDetailModal(); deleteFixedBill(${jsStringArg(bill.id)});"
           class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold">
           删除
         </button>
@@ -3922,11 +5204,11 @@
       `;
 
       document.getElementById('itemDetailActions').innerHTML = `
-        <button type="button" onclick="closeItemDetailModal(); openEditTravelModal('${exp.id}', '${trip.id}');"
+        <button type="button" onclick="closeItemDetailModal(); openEditTravelModal(${jsStringArg(exp.id)}, ${jsStringArg(trip.id)});"
           class="px-4 py-2 rounded-xl theme-primary-btn text-xs font-bold">
           编辑记录
         </button>
-        <button type="button" onclick="closeItemDetailModal(); deleteTravelExpense('${exp.id}', '${trip.id}');"
+        <button type="button" onclick="closeItemDetailModal(); deleteTravelExpense(${jsStringArg(exp.id)}, ${jsStringArg(trip.id)});"
           class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold">
           删除
         </button>
@@ -4038,7 +5320,7 @@
       switchQuickLogMode(defaultMode);
 
       const mCurr = getActivePageCurrency('MONTHLY');
-      document.getElementById('qlMonthlyDate').value = `${appState.selectedMonth}-${String(new Date().getDate()).padStart(2, '0')}`;
+      document.getElementById('qlMonthlyDate').value = `${appState.selectedMonth}-${String(Math.min(new Date().getDate(), new Date(Number(appState.selectedMonth.slice(0,4)), Number(appState.selectedMonth.slice(5,7)), 0).getDate())).padStart(2, '0')}`;
       document.getElementById('qlMonthlyTime').value = getCurrentTimeHHMM();
       document.getElementById('qlMonthlyCurrency').value = mCurr;
       document.getElementById('qlMonthlyAmount').value = '';
@@ -4173,10 +5455,206 @@
       document.getElementById('qlPresetLabelInput').focus();
     }
 
+    function openUnifiedPresetManager(scope) {
+      const travel = scope === 'TRAVEL';
+      let root = document.getElementById('unifiedPresetManager');
+      if (!root) {
+        root = document.createElement('div');
+        root.id = 'unifiedPresetManager';
+        root.className = 'ledger-manager-backdrop';
+        document.body.appendChild(root);
+        root.addEventListener('click', e => {
+          if (e.target === root) root.remove();
+        });
+      }
+
+      const items = travel ? (appState.travelPresets || []) : (appState.presets || []);
+      root.innerHTML = `<div class="ledger-manager-panel font-sans text-slate-800" role="dialog" aria-modal="true" aria-label="管理快捷预设">
+        <div class="preset-manager-header flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-extrabold tracking-tight text-slate-900">管理${travel ? '旅行' : '月度'}快捷预设</h3>
+          <button type="button" id="presetMgrClose"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors">
+            关闭
+          </button>
+        </div>
+
+        <div id="presetMgrList" class="space-y-2 text-xs font-semibold"></div>
+
+        <div class="preset-manager-form border-t border-slate-200/80 mt-3 pt-3 space-y-2.5">
+          <input type="hidden" id="presetMgrId">
+
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-2">
+              <label for="presetMgrEmoji" class="block text-[11px] font-semibold text-slate-500 mb-1">图标</label>
+              <input id="presetMgrEmoji" maxlength="4" value="🏷️"
+                class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-300 text-center text-xs font-medium text-slate-800 focus:outline-none">
+            </div>
+            <div class="col-span-5">
+              <label for="presetMgrLabel" class="block text-[11px] font-semibold text-slate-500 mb-1">名称</label>
+              <input id="presetMgrLabel" placeholder="预设名称"
+                class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-300 text-xs font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:outline-none">
+            </div>
+            <div class="col-span-5">
+              <label for="presetMgrCategory" class="block text-[11px] font-semibold text-slate-500 mb-1">分类</label>
+              <select id="presetMgrCategory"
+                class="w-full px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none"></select>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="presetMgrNew"
+              class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors">
+              新建
+            </button>
+            <button type="button" id="presetMgrSave"
+              class="rounded-xl theme-primary-btn px-4 py-1.5 text-xs font-bold transition-colors">
+              保存预设
+            </button>
+          </div>
+        </div>
+      </div>`;
+
+      const category = document.getElementById('presetMgrCategory');
+      const categories = travel
+        ? (appState.travelCategories || appState.categories || [])
+        : (appState.monthlyCategories || appState.categories || []);
+      const fallbackEmoji = {
+        餐饮: '🍜', 美食: '🍜', 交通: '🚇', 地铁: '🚇', 打车: '🚕',
+        购物: '🛍️', 住宿: '🏨', 酒店: '🏨', 娱乐: '🎮', 门票: '🎟️',
+        咖啡: '☕', 日用: '🧴', 医疗: '💊', 通讯: '📱', 其他: '🏷️'
+      };
+
+      (categories || []).forEach(c => {
+        const o = document.createElement('option');
+        const isObj = typeof c === 'object' && c !== null;
+        const name = isObj ? (c.name ?? c.label ?? '') : String(c);
+        const emoji = (isObj && (c.emoji || c.icon)) || fallbackEmoji[name] || '';
+        o.value = name;
+        o.textContent = emoji && !name.startsWith(emoji) ? `${emoji} ${name}` : name;
+        category.appendChild(o);
+      });
+
+      function reset() {
+        document.getElementById('presetMgrId').value = '';
+        document.getElementById('presetMgrLabel').value = '';
+        document.getElementById('presetMgrEmoji').value = '🏷️';
+        category.selectedIndex = 0;
+      }
+
+      function refresh() {
+        document.getElementById('presetMgrList').innerHTML = items.map((p, i) => `
+          <div class="flex gap-2 items-center justify-between bg-slate-50 rounded-xl p-2">
+            <span class="text-xs font-bold">${escapeHtml(p.emoji || '🏷️')} ${escapeHtml(p.label)}</span>
+            <div class="flex gap-1">
+              <button type="button" data-edit="${i}" class="px-2 py-1 bg-white border rounded-lg text-xs">编辑</button>
+              <button type="button" data-delete="${i}" class="px-2 py-1 bg-white border rounded-lg text-xs text-rose-600">删除</button>
+            </div>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-400">暂无预设</p>';
+      }
+
+      if (window._presetMgrController) window._presetMgrController.abort();
+      window._presetMgrController = new AbortController();
+
+      root.addEventListener('click', function handler(e) {
+        if (!root.isConnected) return;
+        const edit = e.target.closest('[data-edit]');
+        const del = e.target.closest('[data-delete]');
+        if (edit) {
+          const p = items[Number(edit.dataset.edit)];
+          if (!p) return;
+          document.getElementById('presetMgrId').value = p.id;
+          document.getElementById('presetMgrLabel').value = p.label;
+          document.getElementById('presetMgrEmoji').value = p.emoji || '🏷️';
+          category.value = p.category || category.value;
+        }
+        if (del) {
+          const i = Number(del.dataset.delete);
+          if (confirm('删除此快捷预设？')) {
+            items.splice(i, 1);
+            saveAppState();
+            refresh();
+            renderPresetsStrip();
+            renderTravelPresetsStrip();
+            renderQuickLogPresetChips();
+          }
+        }
+      }, { signal: window._presetMgrController.signal });
+
+      document.getElementById('presetMgrClose').onclick = () => root.remove();
+      root.onkeydown = e => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          root.remove();
+        }
+      };
+      root.tabIndex = -1;
+      root.focus();
+
+      document.getElementById('presetMgrNew').onclick = reset;
+      document.getElementById('presetMgrSave').onclick = () => {
+        const label = document.getElementById('presetMgrLabel').value.trim();
+        if (!label) {
+          showToast('请输入预设名称', 'error');
+          return;
+        }
+        const id = document.getElementById('presetMgrId').value;
+        const emoji = document.getElementById('presetMgrEmoji').value || '🏷️';
+        const p = id ? items.find(x => x.id === id) : null;
+        if (p) {
+          p.label = label;
+          p.emoji = emoji;
+          p.category = category.value;
+        } else {
+          items.push({ id: 'preset-' + Date.now(), label, emoji, category: category.value });
+        }
+        saveAppState();
+        refresh();
+        reset();
+        renderPresetsStrip();
+        renderTravelPresetsStrip();
+        renderQuickLogPresetChips();
+        showToast('已保存快捷预设');
+      };
+
+      refresh();
+      reset();
+    }
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('#qlTogglePresetManagerBtn,#toggleAddPresetBtn,#toggleAddTravelPresetBtn');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openUnifiedPresetManager(
+        btn.id === 'toggleAddTravelPresetBtn' ? 'TRAVEL'
+          : btn.id === 'toggleAddPresetBtn' ? 'MONTHLY'
+          : activeQuickLogMode
+      );
+    }, true);
+
+    function alignFixedEditInputs() {
+      const ids = ['fixedEditCurrency', 'fixedEditAmount', 'fixedEditDate'];
+      const inputs = ids.map(id => document.getElementById(id));
+      if (inputs.some(x => !x)) return;
+      const blocks = inputs.map(x => x.parentElement);
+      if (new Set(blocks).size !== 3) return;
+      const row = document.createElement('div');
+      row.className = 'fixed-edit-fields';
+      blocks[0].before(row);
+      blocks.forEach(x => row.appendChild(x));
+    }
+
+    document.addEventListener('click', e => {
+      if (e.target.closest('[onclick*="openFixedEdit"],#editFixedBillBtn')) {
+        setTimeout(alignFixedEditInputs, 0);
+      }
+    }, true);
+
     function renderQuickLogPresetChips() {
       const wrap = document.getElementById('qlPresetChipsList');
       const isTravel = activeQuickLogMode === 'TRAVEL';
-      const list = isTravel ? appState.travelPresets : appState.presets;
+      const list = isTravel ? (appState.travelPresets || []) : (appState.presets || []);
 
       wrap.innerHTML = list.map(p => {
         const amtBadge = (p.defaultAmount !== undefined && p.defaultAmount !== '' && Number(p.defaultAmount) > 0)
@@ -4184,17 +5662,9 @@
           : '';
         return `
           <div class="inline-flex items-center rounded-full bg-white border border-slate-200/90 shadow-2xs overflow-hidden">
-            <button type="button" onclick="applyQuickLogPreset('${p.id}')"
+            <button type="button" onclick="applyQuickLogPreset(${jsStringArg(p.id)})"
               class="px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">
               ${escapeHtml(p.emoji || '🏷️')} ${escapeHtml(p.label)}${amtBadge}
-            </button>
-            <button type="button" onclick="startEditQuickLogPreset('${p.id}')" title="编辑预设"
-              class="px-1.5 py-1 text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 border-l border-slate-100">
-              ✎
-            </button>
-            <button type="button" onclick="deleteQuickLogPreset('${p.id}')" title="删除预设"
-              class="px-1.5 py-1 text-[10px] font-bold text-slate-400 hover:text-rose-600 hover:bg-rose-50 border-l border-slate-100">
-              ×
             </button>
           </div>
         `;
@@ -4280,7 +5750,7 @@
       return appState.trips.find(t => t.id === appState.activeTripId) || appState.trips[0];
     }
 
-    function getExpPaidCurrency(exp, fallbackCurr = 'CAD') {
+    function getExpPaidCurrency(exp, fallbackCurr = DEFAULT_BASE_CURRENCY) {
       return exp.currency || exp.paidCurrency || fallbackCurr;
     }
 
@@ -4561,8 +6031,10 @@
       });
       const fixedTotalScoped = fixedPaidScoped + fixedUnpaidScoped;
 
-      const totalScoped = dailyScoped + travelCrossScoped + fixedTotalScoped;
-      const totalCount = monthDaily.length + monthTravelCross.length + monthFixed.length;
+      // Actual spending includes paid fixed bills only; unpaid bills still reserve budget.
+      const totalScoped = dailyScoped + travelCrossScoped + fixedPaidScoped;
+      const budgetOccupiedScoped = totalScoped + fixedUnpaidScoped;
+      const totalCount = monthDaily.length + monthTravelCross.length + paidCount;
 
       const prevMonth = shiftMonthISO(month, -1);
       const prevDailyScoped = appState.monthlyExpenses
@@ -4571,7 +6043,7 @@
       const prevTravelScoped = getAllTravelItemsForMonth(prevMonth)
         .reduce((sum, e) => sum + toScopedCurrencyAmount(e._effectiveAmount, e._effectiveCurrency, 'MONTHLY'), 0);
       const prevFixedScoped = appState.fixedBills
-        .filter(b => b.month === prevMonth)
+        .filter(b => b.month === prevMonth && b.paid)
         .reduce((sum, b) => sum + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
       const prevTotalScoped = prevDailyScoped + prevTravelScoped + prevFixedScoped;
 
@@ -4588,9 +6060,9 @@
       document.getElementById('mHeroBaseAndCount').textContent =
         `消费 ${formatAmount(dailyScoped + travelCrossScoped, mCurr)} · 共 ${formatNumberThousands(totalCount)} 笔`;
 
-      const budgetCad = appState.budgetsByMonth[month] !== undefined ? Number(appState.budgetsByMonth[month]) : 2600;
-      const budgetScoped = fromCAD(budgetCad, mCurr);
-      const remainScoped = budgetScoped - totalScoped;
+      const budgetCad = appState.budgetsByMonth[month] !== undefined ? Number(appState.budgetsByMonth[month]) : 2500;
+      const budgetScoped = convertBetween(budgetCad, appState.budgetCurrency || 'CAD', mCurr);
+      const remainScoped = budgetScoped - budgetOccupiedScoped;
       const remainEl = document.getElementById('mKpiBudgetRemain');
       remainEl.textContent = formatAmount(remainScoped, mCurr);
       remainEl.className = `text-xl sm:text-3xl font-extrabold num-display whitespace-nowrap truncate leading-none ${
@@ -4633,11 +6105,11 @@
       const strip = document.getElementById('monthlyPresetsStrip');
       strip.innerHTML = appState.presets.map(p => `
         <div class="inline-flex items-center rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition-colors overflow-hidden">
-          <button type="button" onclick="applyPreset('${p.id}')" class="px-2.5 py-1 flex items-center gap-1">
+          <button type="button" onclick="applyPreset(${jsStringArg(p.id)})" class="px-2.5 py-1 flex items-center gap-1">
             <span>${escapeHtml(p.emoji || '🏷️')}</span>
             <span>${escapeHtml(p.label)}</span>
           </button>
-          ${!p.builtin ? `<button type="button" onclick="deletePreset('${p.id}')" title="删除预设" class="pr-2 pl-0.5 py-1 text-slate-400 hover:text-rose-600 text-[11px]">×</button>` : ''}
+          
         </div>
       `).join('');
     }
@@ -4692,9 +6164,9 @@
               b.paid ? 'bg-slate-50/70 border-slate-200/60' : 'bg-white border-slate-200/90'
             }">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <input type="checkbox" ${b.paid ? 'checked' : ''} onchange="toggleFixedPaid('${b.id}')"
+                <input type="checkbox" ${b.paid ? 'checked' : ''} onchange="toggleFixedPaid(${jsStringArg(b.id)})"
                   class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
-                <button type="button" onclick="openFixedItemDetailModal('${b.id}')" class="min-w-0 flex-1 overflow-hidden text-left group focus:outline-none">
+                <button type="button" onclick="openFixedItemDetailModal(${jsStringArg(b.id)})" class="min-w-0 flex-1 overflow-hidden text-left group focus:outline-none">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="text-xs sm:text-sm font-bold truncate group-hover:underline ${b.paid ? 'line-through text-slate-400' : 'text-slate-800'}">
                       ${escapeHtml(b.note)}
@@ -4723,7 +6195,7 @@
                   ${formatAmount(origAmt, origCurr, 2)}
                 </span>
                 <!-- 编辑：笔 + 下划线 icon -->
-                <button type="button" onclick="openFixedEditModal('${b.id}')" title="编辑固定支出" aria-label="编辑固定支出"
+                <button type="button" onclick="openFixedEditModal(${jsStringArg(b.id)})" title="编辑固定支出" aria-label="编辑固定支出"
                   class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9" />
@@ -4731,7 +6203,7 @@
                   </svg>
                 </button>
                 <!-- 删除：垃圾桶 icon -->
-                <button type="button" onclick="deleteFixedBill('${b.id}')" title="删除固定支出" aria-label="删除固定支出"
+                <button type="button" onclick="deleteFixedBill(${jsStringArg(b.id)})" title="删除固定支出" aria-label="删除固定支出"
                   class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6" />
@@ -4860,7 +6332,8 @@
 
       const filtered = combined
         .filter(item => {
-          if (selectedMonthlyCatPill !== 'ALL' && item.category !== selectedMonthlyCatPill) return false;
+          if (selectedMonthlyCatPill === '固定支出' && !item._isFixedBill) return false;
+          if (selectedMonthlyCatPill !== 'ALL' && selectedMonthlyCatPill !== '固定支出' && item.category !== selectedMonthlyCatPill) return false;
           if (mState.mode === 'SINGLE_CURRENCY' && item._effectiveCurrency !== mState.filterCurrency) return false;
           if (startDate && (item.date || '') < startDate) return false;
           if (endDate && (item.date || '') > endDate) return false;
@@ -4925,7 +6398,7 @@
 
           return `
             <div class="py-3 flex items-start justify-between gap-2.5 hover:bg-slate-50/70 rounded-xl px-2 transition-colors">
-              <button type="button" onclick="openFixedItemDetailModal('${item._rawFixedId}')" class="min-w-0 flex-1 text-left focus:outline-none">
+              <button type="button" onclick="openFixedItemDetailModal(${jsStringArg(item._rawFixedId)})" class="min-w-0 flex-1 text-left focus:outline-none">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
                     <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(catColor)}"></span>
@@ -4945,7 +6418,7 @@
                 </div>
                 <div class="flex items-center gap-0.5 pt-0.5">
                   <!-- 编辑：笔 + 下划线 icon -->
-                  <button type="button" onclick="openFixedEditModal('${item._rawFixedId}')" title="编辑固定支出" aria-label="编辑固定支出"
+                  <button type="button" onclick="openFixedEditModal(${jsStringArg(item._rawFixedId)})" title="编辑固定支出" aria-label="编辑固定支出"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M12 20h9" />
@@ -4953,7 +6426,7 @@
                     </svg>
                   </button>
                   <!-- 删除：垃圾桶 icon -->
-                  <button type="button" onclick="deleteFixedBill('${item._rawFixedId}')" title="删除固定支出" aria-label="删除固定支出"
+                  <button type="button" onclick="deleteFixedBill(${jsStringArg(item._rawFixedId)})" title="删除固定支出" aria-label="删除固定支出"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="3 6 5 6 21 6" />
@@ -4972,7 +6445,7 @@
         if (item._isTravelCrossItem) {
           return `
             <div class="py-3 flex items-start justify-between gap-2.5 hover:bg-slate-50/70 rounded-xl px-2 transition-colors">
-              <button type="button" onclick="openTravelItemDetailModal('${item.id}', '${item._tripId}')" class="min-w-0 flex-1 text-left focus:outline-none">
+              <button type="button" onclick="openTravelItemDetailModal(${jsStringArg(item.id)}, ${jsStringArg(item._tripId)})" class="min-w-0 flex-1 text-left focus:outline-none">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 shrink-0">
                     ✈️ 行程：${escapeHtml(item._tripName || '旅行')}
@@ -4994,7 +6467,7 @@
                 </div>
                 <div class="flex items-center gap-0.5 pt-0.5">
                   <!-- 编辑：笔 + 下划线 icon -->
-                  <button type="button" onclick="openEditTravelModal('${item.id}', '${item._tripId}')" title="编辑行程记录（同步回旅行账本）" aria-label="编辑行程记录（同步回旅行账本）"
+                  <button type="button" onclick="openEditTravelModal(${jsStringArg(item.id)}, ${jsStringArg(item._tripId)})" title="编辑行程记录（同步回旅行账本）" aria-label="编辑行程记录（同步回旅行账本）"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M12 20h9" />
@@ -5002,7 +6475,7 @@
                     </svg>
                   </button>
                   <!-- 删除：垃圾桶 icon -->
-                  <button type="button" onclick="deleteTravelExpense('${item.id}', '${item._tripId}')" title="删除行程记录（同步回旅行账本）" aria-label="删除行程记录（同步回旅行账本）"
+                  <button type="button" onclick="deleteTravelExpense(${jsStringArg(item.id)}, ${jsStringArg(item._tripId)})" title="删除行程记录（同步回旅行账本）" aria-label="删除行程记录（同步回旅行账本）"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="3 6 5 6 21 6" />
@@ -5020,7 +6493,7 @@
 
         return `
           <div class="py-3 flex items-start justify-between gap-2.5 hover:bg-slate-50/70 rounded-xl px-2 transition-colors">
-            <button type="button" onclick="openMonthlyItemDetailModal('${item.id}')" class="min-w-0 flex-1 text-left focus:outline-none">
+            <button type="button" onclick="openMonthlyItemDetailModal(${jsStringArg(item.id)})" class="min-w-0 flex-1 text-left focus:outline-none">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
                   <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(catColor)}"></span>
@@ -5043,7 +6516,7 @@
               </div>
               <div class="flex items-center gap-0.5 pt-0.5">
                 <!-- 编辑：笔 + 下划线 icon -->
-                <button type="button" onclick="openEditMonthlyModal('${item.id}')" title="编辑日常消费" aria-label="编辑日常消费"
+                <button type="button" onclick="openEditMonthlyModal(${jsStringArg(item.id)})" title="编辑日常消费" aria-label="编辑日常消费"
                   class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9" />
@@ -5051,7 +6524,7 @@
                   </svg>
                 </button>
                 <!-- 删除：垃圾桶 icon -->
-                <button type="button" onclick="deleteMonthly('${item.id}')" title="删除日常消费" aria-label="删除日常消费"
+                <button type="button" onclick="deleteMonthly(${jsStringArg(item.id)})" title="删除日常消费" aria-label="删除日常消费"
                   class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6" />
@@ -5119,7 +6592,7 @@
         const c = e.category || '其他开销';
         catTotals[c] = (catTotals[c] || 0) + toScopedCurrencyAmount(e._effectiveAmount, e._effectiveCurrency, 'MONTHLY');
       });
-      const fixedSum = monthFixed.reduce((s, b) => s + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
+      const fixedSum = monthFixed.filter(b => b.paid).reduce((s, b) => s + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
       if (fixedSum > 0) {
         catTotals['固定支出'] = (catTotals['固定支出'] || 0) + fixedSum;
       }
@@ -5176,75 +6649,51 @@
       for (let i = -5; i <= 0; i++) monthsList.push(shiftMonthISO(month, i));
 
       const trendCanvas = document.getElementById('monthlyTrendChart');
+      document.getElementById('monthlyTrendCurrencyLegend')?.remove();
       if (monthlyTrendChart) {
         monthlyTrendChart.destroy();
         monthlyTrendChart = null;
       }
+        monthlyCurrencyMiniCharts.forEach(c => c.destroy());
+        monthlyCurrencyMiniCharts = [];
+        const oldMiniWrap = document.getElementById('monthlyCurrencyMiniWrap');
+        if (oldMiniWrap) oldMiniWrap.remove();
+        trendCanvas.parentElement.classList.remove('hidden');
 
       const activeCurr = getActivePageCurrency('MONTHLY');
       const canStackCurrencies = mState.mode === 'ALL_UNIFIED' && !mState.convertToHeader;
 
       if (canStackCurrencies) {
-        const presentCurrs = Array.from(new Set([
-          activeCurr,
-          ...appState.monthlyExpenses.map(e => e.currency || 'CAD'),
-          ...appState.fixedBills.map(b => b.currency || 'CAD'),
-          ...getAllTravelItemsGlobal().map(e => e._effectiveCurrency || 'CAD')
-        ]));
-        const palette = ['#0284C7', '#059669', '#D97706', '#7C3AED', '#DB2777', '#0D9488', '#6366F1', '#64748B'];
-
-        const datasets = presentCurrs.map((c, idx) => {
-          const series = monthsList.map(m => {
-            const dSum = appState.monthlyExpenses
-              .filter(e => (e.date || '').startsWith(m) && (e.currency || 'CAD') === c)
-              .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-            const tSum = getAllTravelItemsForMonth(m)
-              .filter(e => e._effectiveCurrency === c)
-              .reduce((s, e) => s + (Number(e._effectiveAmount) || 0), 0);
-            const fSum = appState.fixedBills
-              .filter(b => b.month === m && (b.currency || 'CAD') === c)
-              .reduce((s, b) => s + (Number(b.amount) || 0), 0);
-            return Number((dSum + tSum + fSum).toFixed(2));
-          });
-          return {
-            label: `${getSymbol(c)} (${c})`,
-            data: series,
-            backgroundColor: palette[idx % palette.length],
-            borderRadius: 6,
-            stack: 'originCurrencyStack'
-          };
+        const currencies=[...new Set([...appState.monthlyExpenses.map(e=>e.currency||'CAD'),...appState.fixedBills.map(b=>b.currency||'CAD'),...getAllTravelItemsGlobal().map(e=>e._effectiveCurrency||'CAD')])].filter(c=>monthsList.some(m=>appState.monthlyExpenses.some(e=>(e.date||'').startsWith(m)&&(e.currency||'CAD')===c)||appState.fixedBills.some(b=>b.month===m&&(b.currency||'CAD')===c)||getAllTravelItemsForMonth(m).some(e=>e._effectiveCurrency===c)));
+        const selected=currencies.includes(window.ledgerTrendCurrency)?window.ledgerTrendCurrency:(currencies[0]||activeCurr);
+        window.ledgerTrendCurrency=selected;
+        const datasets=currencies.map((c,idx)=>({
+          label:`${getSymbol(c)} (${c})`,
+          data:monthsList.map(m=>{
+            const d=appState.monthlyExpenses.filter(e=>(e.date||'').startsWith(m)&&(e.currency||'CAD')===c).reduce((v,e)=>v+(Number(e.amount)||0),0);
+            const f=appState.fixedBills.filter(b=>b.month===m&&b.paid&&(b.currency||'CAD')===c).reduce((v,e)=>v+(Number(e.amount)||0),0);
+            const t=getAllTravelItemsForMonth(m).filter(e=>e._effectiveCurrency===c).reduce((v,e)=>v+(Number(e._effectiveAmount)||0),0);
+            return Number((d+f+t).toFixed(2));
+          }),
+          backgroundColor:['#0284c7','#059669','#d97706','#7c3aed','#db2777'][idx%5],
+          borderRadius:6,hidden:c!==selected
+        }));
+        monthlyTrendChart=new Chart(trendCanvas.getContext('2d'),{
+          type:'bar',data:{labels:monthsList.map(monthOnlyLabel),datasets},
+          options:{responsive:true,maintainAspectRatio:false,
+            plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11,weight:'bold'}},
+              onClick:(event,item,legend)=>{
+                const code=currencies[item.datasetIndex];window.ledgerTrendCurrency=code;
+                legend.chart.data.datasets.forEach((d,i)=>{d.hidden=i!==item.datasetIndex;});
+                legend.chart.options.scales.y.title.display=false;
+                document.getElementById('monthlyTrendCurrencyBadge').textContent=code;
+                legend.chart.update();
+              }},tooltip:{callbacks:{label:ctx=>formatAmount(ctx.parsed.y,currencies[ctx.datasetIndex])}}},
+            scales:{x:{grid:{display:false}},y:{beginAtZero:true,title:{display:false,text:selected}}}}
         });
-
-        monthlyTrendChart = new Chart(trendCanvas.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: monthsList.map(m => monthOnlyLabel(m)),
-            datasets
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            layout: { padding: { top: 20 } },
-            plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, weight: 'bold' } } },
-              tooltip: {
-                callbacks: {
-                  label: ctx => {
-                    const cCode = presentCurrs[ctx.datasetIndex] || 'CAD';
-                    return ` ${ctx.dataset.label}: ${formatAmount(ctx.parsed.y, cCode)}`;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11, weight: 'bold' } } },
-              y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } }
-            }
-          }
-        });
+        document.getElementById('monthlyTrendCurrencyBadge').textContent=selected;
         return;
       }
-
       const targetConvertCurr = mState.convertToHeader
         ? activeCurr
         : (mState.filterCurrency || activeCurr);
@@ -5264,7 +6713,7 @@
 
         const fSum = appState.fixedBills
           .filter(b => {
-            if (b.month !== m) return false;
+            if (b.month !== m || !b.paid) return false;
             if (mState.mode === 'SINGLE_CURRENCY' && (b.currency || 'CAD') !== mState.filterCurrency) return false;
             return true;
           })
@@ -5448,7 +6897,7 @@
       menuList.innerHTML = appState.trips.map(t => {
         const isCur = curTrip && t.id === curTrip.id;
         return `
-          <button type="button" onclick="selectTripFromDropdown('${t.id}')"
+          <button type="button" onclick="selectTripFromDropdown(${jsStringArg(t.id)})"
             class="w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-center justify-between gap-2 ${
               isCur ? 'theme-soft-badge font-extrabold' : 'hover:bg-slate-50 text-slate-700 font-bold'
             }">
@@ -5475,7 +6924,7 @@
     function renderTravelPresetsStrip() {
       const strip = document.getElementById('travelPresetsStrip');
       strip.innerHTML = (appState.travelPresets || []).map(p => `
-        <button type="button" onclick="applyTravelPreset('${p.id}')"
+        <button type="button" onclick="applyTravelPreset(${jsStringArg(p.id)})"
           class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1">
           <span>${escapeHtml(p.emoji || '🏷️')}</span>
           <span>${escapeHtml(p.label)}</span>
@@ -5546,7 +6995,7 @@
         const memberPillsHtml = members.map(m => {
           const active = parts.includes(m);
           return `
-            <button type="button" onclick="toggleExpenseParticipantInline('${exp.id}', '${escapeHtml(m)}')"
+            <button type="button" onclick="toggleExpenseParticipantInline(${jsStringArg(exp.id)}, ${jsStringArg(m)})"
               class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors shrink-0 ${
                 active ? 'theme-soft-badge' : 'bg-slate-50 text-slate-400 border-slate-200/80 hover:text-slate-600'
               }">
@@ -5585,7 +7034,7 @@
         return `
           <div class="py-3 space-y-2 hover:bg-slate-50/60 rounded-xl px-2 transition-colors">
             <div class="flex items-start justify-between gap-2.5">
-              <button type="button" onclick="openTravelItemDetailModal('${exp.id}', '${trip.id}')" class="min-w-0 flex-1 text-left focus:outline-none">
+              <button type="button" onclick="openTravelItemDetailModal(${jsStringArg(exp.id)}, ${jsStringArg(trip.id)})" class="min-w-0 flex-1 text-left focus:outline-none">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
                     <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(catColor)}"></span>
@@ -5604,7 +7053,7 @@
                 </div>
                 <div class="flex items-center gap-0.5 pt-0.5">
                   <!-- 编辑：笔 + 下划线 icon -->
-                  <button type="button" onclick="openEditTravelModal('${exp.id}', '${trip.id}')" title="编辑行程消费" aria-label="编辑行程消费"
+                  <button type="button" onclick="openEditTravelModal(${jsStringArg(exp.id)}, ${jsStringArg(trip.id)})" title="编辑行程消费" aria-label="编辑行程消费"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M12 20h9" />
@@ -5612,7 +7061,7 @@
                     </svg>
                   </button>
                   <!-- 删除：垃圾桶 icon -->
-                  <button type="button" onclick="deleteTravelExpense('${exp.id}', '${trip.id}')" title="删除行程消费" aria-label="删除行程消费"
+                  <button type="button" onclick="deleteTravelExpense(${jsStringArg(exp.id)}, ${jsStringArg(trip.id)})" title="删除行程消费" aria-label="删除行程消费"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="3 6 5 6 21 6" />
@@ -5629,7 +7078,7 @@
             <div class="flex items-center gap-2 overflow-x-auto pb-0.5 text-[11px]">
               <label class="inline-flex items-center gap-1 font-bold text-slate-600 shrink-0">
                 <span>垫付</span>
-                <select aria-label="调整垫付人" onchange="changeExpensePayerInline('${exp.id}', this.value)"
+                <select aria-label="调整垫付人" onchange="changeExpensePayerInline(${jsStringArg(exp.id)}, this.value)"
                   class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-800 focus:outline-none">
                   ${payerOptionsHtml}
                 </select>
@@ -5775,7 +7224,7 @@
       let dateKeys = [];
       if (trip.startDate && trip.endDate) {
         const totalD = calcInclusiveDays(trip.startDate, trip.endDate);
-        const capped = Math.min(totalD, 31);
+        const capped = totalD;
         for (let i = 0; i < capped; i++) {
           dateKeys.push(shiftDaysISO(trip.startDate, i));
         }
@@ -5803,44 +7252,31 @@
         ]));
         const palette = ['#D97706', '#0284C7', '#059669', '#7C3AED', '#DB2777', '#0D9488'];
 
+        const chosen = presentCurrs.includes(window.ledgerTravelDailyCurrency)
+          ? window.ledgerTravelDailyCurrency : (presentCurrs.includes(tripCurr) ? tripCurr : presentCurrs[0]);
+        window.ledgerTravelDailyCurrency = chosen;
         const datasets = presentCurrs.map((c, idx) => ({
           label: `${getSymbol(c)} (${c})`,
-          data: dateKeys.map(dk => {
-            const sum = filteredExpenses
-              .filter(e => e.date === dk && getExpPaidCurrency(e, tripCurr) === c)
-              .reduce((s, e) => s + getExpPaidAmount(e), 0);
-            return Number(sum.toFixed(2));
-          }),
+          data: dateKeys.map(dk => Number(filteredExpenses
+            .filter(e => e.date === dk && getExpPaidCurrency(e, tripCurr) === c)
+            .reduce((sum,e) => sum + getExpPaidAmount(e),0).toFixed(2))),
           backgroundColor: palette[idx % palette.length],
           borderRadius: 6,
-          stack: 'travelOrigStack'
+          hidden: c !== chosen
         }));
-
         travelDailyChart = new Chart(dailyCanvas.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: dateKeys.map(d => d.slice(5)),
-            datasets
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            layout: { padding: { top: 20 } },
-            plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, weight: 'bold' } } },
-              tooltip: {
-                callbacks: {
-                  label: ctx => {
-                    const cCode = presentCurrs[ctx.datasetIndex] || tripCurr;
-                    return ` ${ctx.dataset.label}: ${formatAmount(ctx.parsed.y, cCode)}`;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } },
-              y: { stacked: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } }
-            }
+          type:'bar',data:{labels:dateKeys.map(d=>d.slice(5)),datasets},
+          options:{responsive:true,maintainAspectRatio:false,
+            plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11,weight:'bold'}},
+              onClick:(event,item,legend)=>{
+                const code=presentCurrs[item.datasetIndex];
+                window.ledgerTravelDailyCurrency=code;
+                legend.chart.data.datasets.forEach((d,i)=>{d.hidden=i!==item.datasetIndex;});
+                legend.chart.options.scales.y.title.display=false;
+                legend.chart.update();
+              }},tooltip:{callbacks:{label:ctx=>` ${formatAmount(ctx.parsed.y,presentCurrs[ctx.datasetIndex])}`}}},
+            scales:{x:{grid:{display:false},ticks:{font:{size:10,weight:'bold'}}},
+              y:{beginAtZero:true,title:{display:false,text:chosen},grid:{color:'#F1F5F9'},ticks:{font:{size:10}}}}
           }
         });
         return;
@@ -5895,7 +7331,7 @@
       wrap.innerHTML = members.map(m => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">
           <span>${escapeHtml(m)}</span>
-          ${members.length > 1 ? `<button type="button" onclick="removeTripMember('${escapeHtml(m)}')" class="text-slate-400 hover:text-rose-600" title="移除成员">×</button>` : ''}
+          ${members.length > 1 ? `<button type="button" onclick="removeTripMember(${jsStringArg(m)})" class="text-slate-400 hover:text-rose-600" title="移除成员">×</button>` : ''}
         </span>
       `).join('');
     }
@@ -6218,7 +7654,7 @@
 
         const dailySum = monthDaily.reduce((s, e) => s + toScopedCurrencyAmount(e.amount, e.currency || 'CAD', 'MONTHLY'), 0);
         const travelSum = monthTravel.reduce((s, e) => s + toScopedCurrencyAmount(e._effectiveAmount, e._effectiveCurrency, 'MONTHLY'), 0);
-        const fixedSum = monthFixed.reduce((s, b) => s + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
+        const fixedSum = monthFixed.filter(b => b.paid).reduce((s, b) => s + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
         const total = dailySum + travelSum + fixedSum;
 
         // 按原币种统计本月实际支出数额（日常 + 行程 + 固定）
@@ -6257,8 +7693,8 @@
       } else if (cardKey === 'monthly_fixed_budget') {
         const month = appState.selectedMonth;
         const mCurr = getActivePageCurrency('MONTHLY');
-        const currentBudgetCad = appState.budgetsByMonth[month] !== undefined ? Number(appState.budgetsByMonth[month]) : 2600;
-        const currentBudgetScoped = fromCAD(currentBudgetCad, mCurr);
+        const currentBudgetCad = appState.budgetsByMonth[month] !== undefined ? Number(appState.budgetsByMonth[month]) : 2500;
+        const currentBudgetScoped = convertBetween(currentBudgetCad, appState.budgetCurrency || 'CAD', mCurr);
 
         titleEl.textContent = `${month} 月度预算设置`;
         subEl.textContent = `当前首栏币种：${getSymbol(mCurr)} (${mCurr})`;
@@ -6281,7 +7717,7 @@
           document.getElementById('detailBudgetForm')?.addEventListener('submit', e => {
             e.preventDefault();
             const val = Math.max(0, Number(document.getElementById('detailBudgetInput').value) || 0);
-            appState.budgetsByMonth[month] = toCAD(val, mCurr);
+            appState.budgetsByMonth[month] = convertBetween(val, mCurr, appState.budgetCurrency || 'CAD');
             saveAppState();
             closeCardDetailModal();
             renderMonthlyDashboard();
@@ -6294,14 +7730,18 @@
         const bills = appState.fixedBills.filter(b => b.month === month);
         const paidTotal = bills.filter(b => b.paid).reduce((s, b) => s + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
         const unpaidTotal = bills.filter(b => !b.paid).reduce((s, b) => s + toScopedCurrencyAmount(b.amount, b.currency || 'CAD', 'MONTHLY'), 0);
-        titleEl.textContent = `${month} 固定支出进度`;
+                  const fixedRaw = new Map();
+          bills.forEach(b => {const c=b.currency||'CAD';fixedRaw.set(c,(fixedRaw.get(c)||0)+(Number(b.amount)||0));});
+          const fixedRawHtml = [...fixedRaw].map(([c,v])=>`<span class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-extrabold num-display">${formatAmount(v,c)} (${c})</span>`).join('') || '<span class="text-xs text-slate-400">暂无固定支出</span>';
+          titleEl.textContent = `${month} 固定支出进度`;
         subEl.textContent = `共 ${formatNumberThousands(bills.length)} 项 · 已缴 ${formatNumberThousands(bills.filter(b => b.paid).length)} 项`;
         bodyEl.innerHTML = `
           <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/75 space-y-2">
             <div class="flex justify-between"><span class="text-slate-500">已缴金额</span><span class="font-extrabold text-emerald-600 num-display">${formatAmount(paidTotal, mCurr)}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">未缴金额</span><span class="font-extrabold text-amber-600 num-display">${formatAmount(unpaidTotal, mCurr)}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">固定支出合计</span><span class="font-extrabold text-slate-900 num-display">${formatAmount(paidTotal + unpaidTotal, mCurr)}</span></div>
-          </div>
+                          <div class="flex justify-between"><span class="text-slate-500">固定支出合计</span><span class="font-extrabold text-slate-900 num-display">${formatAmount(paidTotal + unpaidTotal, mCurr)}</span></div>
+            </div>
+            <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/70 mt-3 space-y-1.5"><div class="text-xs font-extrabold text-slate-800">各原币种固定支出</div><div class="flex flex-wrap gap-1.5">${fixedRawHtml}</div></div>
         `;
       } else if (cardKey === 'monthly_daily_avg') {
         const month = appState.selectedMonth;
@@ -6333,12 +7773,15 @@
         const members = (trip.members && trip.members.length) ? trip.members : ['我'];
         const expenses = trip.expenses || [];
         const daysCount = getTripDurationDays(trip, new Set(expenses.map(e => e.date).filter(Boolean)).size);
-        const totalView = expenses.reduce((s, e) => s + expToTargetCurrency(e, trip, tViewCurr), 0);
+                  const totalView = expenses.reduce((s, e) => s + expToTargetCurrency(e, trip, tViewCurr), 0);
+          const groupCategories = cardKey === 'travel_core' ? ['机票交通','住宿酒店'] : cardKey === 'travel_life' ? ['餐饮美食','门票游玩','购物伴手礼','其他开销'] : [];
+          const groupTotalsHtml = groupCategories.length ? `<div class="bg-amber-50/65 rounded-2xl p-3.5 border border-amber-200/70 space-y-2"><div class="text-xs font-extrabold text-amber-900">分类总额 · 当地货币 ${tripCurr}</div>${groupCategories.map(cat=>`<div class="flex justify-between gap-2"><span class="text-slate-600">${cat}</span><span class="font-extrabold num-display">${formatAmount(expenses.filter(e=>(e.category||'其他开销')===cat).reduce((sum,e)=>sum+expToTripLocalCurrency(e,trip),0),tripCurr)}</span></div>`).join('')}</div>` : '';
+          const detailExpenses = groupCategories.length ? expenses.filter(e=>groupCategories.includes(e.category||'其他开销')) : expenses;
 
         // 按原币种汇总实际垫付总额（没标币种的消费默认归入当前行程的当地货币）
         const paidByCurrMap = new Map();
-        for (const e of expenses) {
-          if (!e) continue;
+                  for (const e of detailExpenses) {
+            if (!e) continue;
           const curr = ((e.currency || '').trim().toUpperCase()) || fallbackCurr;
           const amt = Number(e.amount) || 0;
           if (!amt || !curr) continue;
@@ -6369,9 +7812,10 @@
             <div class="flex justify-between"><span class="text-slate-500">人均消费</span><span class="font-extrabold theme-accent-icon num-display">${formatAmount(totalView / Math.max(1, members.length), tViewCurr)}</span></div>
           </div>
 
-          <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/70 mt-3 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-800">各原币种实际垫付</span>
+                      ${groupTotalsHtml}
+            <div class="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-200/70 mt-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">各原币种实际垫付</span>
               <span class="text-[11px] text-slate-400 num-display">${paidByCurrList.length} 种币种</span>
             </div>
             <div class="flex flex-wrap gap-1.5">${currBadgesHtml}</div>
@@ -6379,21 +7823,47 @@
         `;
       }
 
-
-
       modal.classList.remove('hidden');
+    }
+
+    function syncFxSourceCurrency() {
+      const source = document.getElementById('fxCalcFrom');
+      if (source) source.value = getBaseCurrency();
+      if (typeof recalcFxConverter === 'function') recalcFxConverter();
+    }
+
+    function openFxModal() {
+      const panel = document.getElementById('fxDrawerPanel');
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+      syncFxSourceCurrency();
+      renderFxPanel();
+      document.getElementById('closeFxDrawerBtn').focus();
+    }
+
+    function closeFxModal() {
+      const panel = document.getElementById('fxDrawerPanel');
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+      document.getElementById('toggleFxPanelBtn').focus();
     }
 
     function renderFxPanel() {
       const grid = document.getElementById('fxRateGrid');
-      const codes = Object.keys(CURRENCY_META).filter(c => c !== 'CAD');
+      const baseCurr = getBaseCurrency();
+      const baseSymbol = getSymbol(baseCurr);
+
+      const sel = document.getElementById('settingBaseCurr');
+      if (sel) sel.value = baseCurr;
+
+      const codes = Object.keys(CURRENCY_META).filter(c => c !== baseCurr);
       grid.innerHTML = codes.map(code => {
-        const val = appState.ratesToCAD[code] ?? DEFAULT_RATES_TO_CAD[code] ?? 1;
+        const val = Number(getRateToBase(code).toPrecision(10));
         return `
           <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1 num-display">${getSymbol(code)} ${code} → CA$</label>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1 num-display">${getSymbol(code)} ${code} → ${baseSymbol}</label>
             <input type="number" step="0.000001" min="0.000001" value="${val}"
-              onchange="updateFxRate('${code}', this.value)"
+              onchange="updateFxRate(${jsStringArg(code)}, this.value)"
               class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-extrabold num-display focus:outline-none" />
           </div>
         `;
@@ -6408,8 +7878,12 @@
         renderFxPanel();
         return;
       }
-      appState.ratesToCAD[code] = num;
+      if (!CURRENCY_META[code] || code === getBaseCurrency()) return;
+      // The input is expressed in the selected base, but storage is always CAD.
+      appState.ratesToCAD[code] = num * getRateToCAD(getBaseCurrency());
+      (appState.trips || []).forEach(t => { if (t.localCurrency === code) t.rateToCAD = appState.ratesToCAD[code]; });
       saveAppState();
+      renderFxPanel();
       recalcFxConverter();
       if (appState.activeTab === 'MONTHLY') renderMonthlyDashboard();
       else renderTravelDashboard();
@@ -6425,6 +7899,7 @@
         `${formatAmount(amt, from)} ≈ ${formatAmount(out, to)}`;
     }
 
+
     function exportCsv() {
       const rows = [['账本类型', '日期', '时间', '分类', '币种', '金额', '折合CAD', '备注', '垫付人', '分摊成员']];
       appState.monthlyExpenses.forEach(e => {
@@ -6435,7 +7910,7 @@
           e.category || '',
           e.currency || 'CAD',
           e.amount || 0,
-          toCAD(e.amount, e.currency || 'CAD').toFixed(2),
+          convertToCAD(e.amount, e.currency || 'CAD').toFixed(2),
           e.note || '',
           e.payer || '',
           Array.isArray(e.participants) ? e.participants.join(';') : ''
@@ -6449,7 +7924,7 @@
           '固定支出',
           b.currency || 'CAD',
           b.amount || 0,
-          toCAD(b.amount, b.currency || 'CAD').toFixed(2),
+          convertToCAD(b.amount, b.currency || 'CAD').toFixed(2),
           b.note || '',
           '',
           b.paid ? '已缴' : '未缴'
@@ -6466,7 +7941,7 @@
             e.category || '',
             pCurr,
             pAmt,
-            toCAD(pAmt, pCurr).toFixed(2),
+            convertToCAD(pAmt, pCurr).toFixed(2),
             e.note || '',
             e.payer || '',
             (e.participants || []).join(';')
@@ -6484,7 +7959,7 @@
       a.href = url;
       a.download = `轻账本_${getTodayISO()}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast('已导出 CSV 表格');
     }
 
@@ -6494,8 +7969,48 @@
       document.getElementById('dataManageModal').classList.remove('hidden');
     }
 
+    function validateImportedState(obj) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('文件顶层必须是 JSON 对象');
+      const allowedCurrencies = new Set(Object.keys(CURRENCY_META));
+      const requireArray = (key) => {
+        if (obj[key] !== undefined && !Array.isArray(obj[key])) throw new Error(`${key} 必须是数组`);
+      };
+      ['monthlyExpenses', 'fixedBills', 'trips', 'presets', 'travelPresets', 'recentlyDeleted', 'monthlyCategories', 'travelCategories'].forEach(requireArray);
+      const checkAmount = (item, label) => {
+        if (item.amount !== undefined && (!Number.isFinite(Number(item.amount)) || Number(item.amount) < 0)) throw new Error(`${label}中存在无效金额`);
+        if (item.currency !== undefined && !allowedCurrencies.has(String(item.currency).toUpperCase())) throw new Error(`${label}中存在不支持的币种：${item.currency}`);
+        if (item.date !== undefined && item.date !== '') { const d = String(item.date); const m = d.match(/^(\d{4})-(\d{2})-(\d{2})$/); const dt = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; if (!m || !dt || dt.getFullYear() !== Number(m[1]) || dt.getMonth() !== Number(m[2]) - 1 || dt.getDate() !== Number(m[3])) throw new Error(`${label}中存在无效日期`); }
+      };
+      const checkRecords = (arr, label) => arr.forEach((item, i) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`${label}第 ${i + 1} 条记录格式无效`);
+        if (item.id !== undefined && (typeof item.id !== 'string' && typeof item.id !== 'number')) throw new Error(`${label}第 ${i + 1} 条记录 ID 无效`);
+        checkAmount(item, `${label}第 ${i + 1} 条记录`);
+      });
+      checkRecords(obj.monthlyExpenses || [], '日常消费');
+      checkRecords(obj.fixedBills || [], '固定支出');
+      (obj.trips || []).forEach((trip, i) => {
+        if (!trip || typeof trip !== 'object' || Array.isArray(trip)) throw new Error(`行程第 ${i + 1} 条记录格式无效`);
+        if (trip.localCurrency && !allowedCurrencies.has(String(trip.localCurrency).toUpperCase())) throw new Error(`行程「${trip.name || i + 1}」币种无效`);
+        if (trip.expenses !== undefined && !Array.isArray(trip.expenses)) throw new Error(`行程「${trip.name || i + 1}」的消费记录必须是数组`);
+        checkRecords(trip.expenses || [], `行程「${trip.name || i + 1}」消费`);
+      });
+      if (obj.ratesToCAD !== undefined) {
+        if (!obj.ratesToCAD || typeof obj.ratesToCAD !== 'object' || Array.isArray(obj.ratesToCAD)) throw new Error('汇率数据格式无效');
+        Object.entries(obj.ratesToCAD).forEach(([code, rate]) => {
+          if (!allowedCurrencies.has(code) || !Number.isFinite(Number(rate)) || Number(rate) <= 0) throw new Error(`汇率数据无效：${code}`);
+        });
+      }
+      ['baseCurrency', 'baseCurr', 'monthlyCurrency', 'travelViewCurrency', 'budgetCurrency'].forEach(key => {
+        if (obj[key] && !allowedCurrencies.has(String(obj[key]).toUpperCase())) throw new Error(`不支持的币种：${obj[key]}`);
+      });
+      if (obj.selectedMonth && !/^\d{4}-\d{2}$/.test(String(obj.selectedMonth))) throw new Error('所选月份格式无效');
+      return true;
+    }
+
     function applyImportedStateObj(obj) {
-      if (!obj || typeof obj !== 'object') throw new Error('无效的数据格式');
+      validateImportedState(obj);
+      const previousState = appState;
+      const previousRaw = localStorage.getItem(STORAGE_KEY);
       const demo = createDemoState();
       const fallbackCurr = obj.activeCurrency || obj.monthlyCurrency || 'CAD';
       const tripsList = Array.isArray(obj.trips) ? obj.trips : [];
@@ -6505,7 +8020,7 @@
         ? (obj.travelViewCurrency || activeTrip?.localCurrency || fallbackCurr)
         : (activeTrip?.localCurrency || obj.travelViewCurrency || fallbackCurr);
 
-      appState = {
+      const importedState = {
         ...demo,
         ...obj,
         monthlyCurrency: obj.monthlyCurrency || fallbackCurr,
@@ -6534,14 +8049,25 @@
         fixedBills: Array.isArray(obj.fixedBills) ? obj.fixedBills : [],
         trips: tripsList
       };
-      saveAppState();
+
+      // Preserve the previous valid state separately before replacing the active record.
+      try {
+        if (previousRaw) localStorage.setItem(`${STORAGE_KEY}_pre_import_backup`, previousRaw);
+        else localStorage.setItem(`${STORAGE_KEY}_pre_import_backup`, JSON.stringify(previousState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(importedState));
+      } catch (e) {
+        appState = previousState;
+        throw new Error('无法写入本地存储，导入已取消；原账本未被替换。请检查存储空间后重试。');
+      }
+
+      appState = importedState;
       applyAppIcon(appState.appIcon);
       applyPageTheme(appState.monthlyThemeColor || 'blue', 'monthly');
       applyPageTheme(appState.travelThemeColor || 'yellow', 'travel');
       renderTopCurrencyDropdown();
       updateRecentlyDeletedBadge();
       switchTab(appState.activeTab);
-      showToast('已恢复账本数据');
+      showToast('已恢复账本数据；导入前数据已保存在本地回滚备份中');
     }
 
     function bindEvents() {
@@ -6726,13 +8252,11 @@
       document.getElementById('switchToTravelBtn').addEventListener('click', () => switchTab('TRAVEL'));
       document.getElementById('monthBarToTravelBtn').addEventListener('click', () => switchTab('TRAVEL'));
 
-      document.getElementById('toggleFxPanelBtn').addEventListener('click', () => {
-        const panel = document.getElementById('fxDrawerPanel');
-        panel.classList.toggle('hidden');
-        if (!panel.classList.contains('hidden')) renderFxPanel();
-      });
-      document.getElementById('closeFxDrawerBtn').addEventListener('click', () => {
-        document.getElementById('fxDrawerPanel').classList.add('hidden');
+      document.getElementById('settingBaseCurr').addEventListener('change', e => applyBaseCurrency(e.target.value));
+      document.getElementById('toggleFxPanelBtn').addEventListener('click', openFxModal);
+      document.getElementById('closeFxDrawerBtn').addEventListener('click', closeFxModal);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !document.getElementById('fxDrawerPanel').classList.contains('hidden')) closeFxModal();
       });
       document.getElementById('resetFxDefaultsBtn').addEventListener('click', () => {
         appState.ratesToCAD = { ...DEFAULT_RATES_TO_CAD };
@@ -6774,6 +8298,8 @@
       // Category Manager Modal events
       document.getElementById('closeCategoryManagerModalBtn').addEventListener('click', closeCategoryManagerModal);
       document.getElementById('cancelCatEditBtn').addEventListener('click', resetCategoryForm);
+      document.getElementById('cancelCategoryDeleteBtn').addEventListener('click', closeCategoryDeleteModal);
+      document.getElementById('confirmCategoryDeleteBtn').addEventListener('click', confirmDeleteCategory);
       document.getElementById('categoryForm').addEventListener('submit', e => {
         e.preventDefault();
         const isTravel = activeCategoryManagerScope === 'TRAVEL';
@@ -6781,6 +8307,7 @@
         const oldName = (document.getElementById('catEditingOldName').value || '').trim();
         const newName = (document.getElementById('catNameInput').value || '').trim();
         const color = document.getElementById('catColorInput').value || '#0D9488';
+        const emoji = (document.getElementById('catEmojiInput').value || '').trim() || '🏷️';
 
         if (!newName) {
           showToast('请输入分类名称', 'error');
@@ -6796,6 +8323,7 @@
           if (target) {
             target.name = newName;
             target.color = color;
+            target.emoji = emoji;
           }
           if (newName !== oldName) {
             if (isTravel) {
@@ -6822,7 +8350,7 @@
             showToast('该分类已存在', 'error');
             return;
           }
-          list.push({ name: newName, color });
+          list.push({ name: newName, color, emoji });
           showToast(`已新增分类「${newName}」`);
         }
 
@@ -7169,30 +8697,6 @@
         showToast(added ? `已复制 ${added} 项上月固定支出` : '本月已包含上月固定支出项');
       });
 
-      document.getElementById('fixedEditModalForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const id = document.getElementById('modalFixedEditId').value;
-        const bill = appState.fixedBills.find(b => b.id === id);
-        if (!bill) return;
-        const note = (document.getElementById('modalFixedNameInput').value || '').trim();
-        const currency = document.getElementById('modalFixedCurrencySelect').value || 'CAD';
-        const amount = Number(document.getElementById('modalFixedAmountInput').value);
-        const paid = !!document.getElementById('modalFixedPaidCheckbox').checked;
-        const pickedDate = (document.getElementById('modalFixedDateInput')?.value || '').trim();
-
-        if (!note || !Number.isFinite(amount) || amount < 0) {
-          showToast('请填写有效的项目名称与数额', 'error');
-          return;
-        }
-        bill.note = note;
-        bill.currency = currency;
-        bill.amount = amount;
-        bill.paid = paid;
-        saveAppState();
-        closeFixedEditModal();
-        renderMonthlyDashboard();
-        showToast('已更新固定支出');
-      });
       document.getElementById('closeFixedEditModalBtn').addEventListener('click', closeFixedEditModal);
 
       // Trip Switcher & Create / Edit Trip Modals
@@ -7271,7 +8775,8 @@
         document.getElementById('modalEditTripEndDate').value = trip.endDate || trip.startDate || getTodayISO();
         const curr = trip.localCurrency || 'JPY';
         document.getElementById('modalEditTripCurrency').value = curr;
-        document.getElementById('modalEditTripRate').value = trip.rateToCAD || appState.ratesToCAD[curr] || 1;
+                  document.getElementById('modalEditTripRate').value = getRateToCAD(curr);
+          document.getElementById('modalEditTripMembers').value = (trip.members || []).join(', ');
         document.getElementById('tripEditorModal').classList.remove('hidden');
       };
       document.getElementById('closeTripEditorModalBtn').addEventListener('click', closeTripEditorModal);
@@ -7296,7 +8801,12 @@
         trip.startDate = startDate;
         trip.endDate = endDate < startDate ? startDate : endDate;
         trip.localCurrency = localCurrency;
-        trip.rateToCAD = rateToCAD;
+                  trip.rateToCAD = rateToCAD; // legacy metadata; calculations use ratesToCAD
+          const editedMembers = [...new Set((document.getElementById('modalEditTripMembers').value || '').split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean))];
+          if (!editedMembers.length) {showToast('请至少保留一位同行成员','error');return;}
+          const referenced = new Set((trip.expenses || []).flatMap(e=>[e.payer,...(e.participants||[])]).filter(Boolean));
+          // Preserve historical AA participants even when no longer in the editable list.
+          trip.members = [...new Set([...editedMembers,...[...referenced].filter(x=>!editedMembers.includes(x))])];
         if (!appState.travelCurrencyOverridden) {
           appState.travelViewCurrency = localCurrency;
         }
@@ -7600,7 +9110,7 @@
         a.href = url;
         a.download = `轻账本备份_${getTodayISO()}.json`;
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
         showToast('已导出 JSON 备份');
       });
 
@@ -7614,7 +9124,7 @@
             applyImportedStateObj(obj);
             closeDataManageModal();
           } catch (err) {
-            showToast('JSON 文件格式无效', 'error');
+            showToast(`导入失败：${err.message || 'JSON 文件格式无效'}`, 'error');
           }
         };
         reader.readAsText(file);
@@ -7627,7 +9137,7 @@
           applyImportedStateObj(obj);
           closeDataManageModal();
         } catch (err) {
-          showToast('JSON 文本解析失败', 'error');
+          showToast(`导入失败：${err.message || 'JSON 文本解析失败'}`, 'error');
         }
       });
 
@@ -7659,7 +9169,7 @@
             appState = {
               ...createDemoState(),
               selectedMonth: curM,
-              budgetsByMonth: { [curM]: 2600 },
+              budgetsByMonth: { [curM]: 2500 },
               monthlyExpenses: [],
               fixedBills: [],
               recentlyDeleted: [],
@@ -7731,6 +9241,7 @@
 
       bindEvents();
       switchTab(appState.activeTab || 'MONTHLY');
+      showDemoNoticeOnce();
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
