@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="轻账本" />
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230F766E'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
-  <link id="app-apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='44' fill='%230F766E'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='88'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
+  <link id="app-favicon" rel="icon" type="image/png" href="./ledger-app-icon-512.png?v=37" />
+  <link id="app-apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=37" />
   <title>轻账本 · 月度支出与旅行账本</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,6 +19,14 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <script>
+    function resizeMonthlyPeopleField(field) {
+      if (!field) return;
+      // Keep a compact one-line height; expand only when the content wraps.
+      field.style.setProperty('height', '32px', 'important');
+      const nextHeight = Math.max(32, field.scrollHeight);
+      field.style.setProperty('height', nextHeight + 'px', 'important');
+    }
+
     tailwind.config = {
       theme: {
         extend: {
@@ -32,7 +40,41 @@
     };
   </script>
 
-  <style>
+  
+
+
+
+
+  
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+
+<style>
     * {
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
@@ -503,7 +545,6 @@ select[aria-label="调整垫付人"] {
 }
 
 </style>
-
 <style id="compact-pill-controls-v7">
 /* Compact pill controls: payer / advance-payer and travel detail filters. */
 #travelPayerSelect,
@@ -575,9 +616,7 @@ select[aria-label*="垫付"],
   border-radius: 9999px !important;
 }
 </style>
-
-
-  <style id="v9-currency-combo-frame-height">
+<style id="v9-currency-combo-frame-height">
     /* v9: Give currency/amount combo frames enough height to fully contain the
        28px currency pill, matching the actual-payment combo treatment.
        Fixed-expense currency controls are intentionally excluded. */
@@ -590,8 +629,7 @@ select[aria-label*="垫付"],
       align-items: center !important;
     }
   </style>
-
-  <style id="v10-note-placeholder-and-currency-height">
+<style id="v10-note-placeholder-and-currency-height">
     /* v10: 38px outer currency/amount frame; keep the inner currency pill at 28px. */
     .currency-amount-combo:has(> .currency-combo-select:not(#fixedCurrencyInput):not(#modalFixedCurrencySelect)) {
       box-sizing: border-box !important;
@@ -619,9 +657,7 @@ select[aria-label*="垫付"],
       opacity: 1 !important;
     }
   </style>
-
-
-  <style id="v11-consistency-refinements">
+<style id="v11-consistency-refinements">
     /* Placeholder typography: one calm, readable baseline across text inputs. */
     input::placeholder,
     textarea::placeholder {
@@ -787,9 +823,7 @@ select[aria-label*="垫付"],
       #travelUnifiedCurrencySelect, #travelUnifiedConvertBtn { font-size: 11px !important; }
     }
   </style>
-
-
-  <style id="v12-global-adaptive-sizing">
+<style id="v12-global-adaptive-sizing">
     /*
       v12 adaptive sizing system:
       - Content controls size to their content, with safe tap targets.
@@ -895,9 +929,7 @@ select[aria-label*="垫付"],
       }
     }
   </style>
-
-
-  <style id="v14-typography-only">
+<style id="v14-typography-only">
     /* v14: one consistent type system for editable text, names, notes and amounts. */
     input:not([type="date"]):not([type="time"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
     textarea {
@@ -920,9 +952,7 @@ select[aria-label*="垫付"],
       -webkit-text-fill-color: #94a3b8;
     }
   </style>
-
-
-  <style id="v16-unified-fixed-control-height">
+<style id="v16-unified-fixed-control-height">
     /* v16: unify ordinary fixed-height form controls to the 44px currency/amount frame.
        Explicitly content-adaptive pills and multi-line notes keep their existing sizing. */
     :where(
@@ -977,7 +1007,6 @@ select[aria-label*="垫付"],
       #fixedEditModalForm .fixed-edit-fields > *:last-child { grid-column: 1 / -1; }
     }
   </style>
-
 <style id="v18-scoped-control-sizing-and-fixed-date-width">
   /* Standard 40px controls: expense date/time and quick-select rows. */
   #monthlyDateInput, #monthlyTimeInput, #travelDateInput, #travelTimeInput,
@@ -1135,8 +1164,6 @@ select[aria-label*="垫付"],
     line-height: 1.25 !important;
   }
 </style>
-
-
 <style id="v19-adaptive-controls-and-typography">
   /* v19: adaptive sizing first; retain only usable minimum touch dimensions. */
   #qlMonthlyCategory, #qlTravelCategory {
@@ -1180,6 +1207,636 @@ select[aria-label*="垫付"],
     #qlTravelTripSelect { width:100% !important; }
   }
 </style>
+<style id="fxPanelLayoutTweak">
+    /* 汇率面板：恒定单行、去掉文字标签、两框字体统一、箭头垂直居中 */
+    .fx-calc-row { flex-wrap:nowrap !important; align-items:stretch !important; }
+    .fx-calc-row .fx-calc-cell {
+      flex:1 1 0 !important;
+      min-width:0 !important;
+      display:flex !important;
+      flex-direction:column !important;
+    }
+    /* 「原始金额 / 折算结果」文字标签已移除；残留结构一律隐藏 */
+    .fx-calc-row .fx-calc-cell > label { display:none !important; }
+    /* 左右外框等分宽度、统一 38px 高，两框顶边底边完全对齐 */
+    .fx-calc-row .currency-amount-combo {
+      width:100% !important;
+      height:38px !important;
+      min-height:38px !important;
+      max-height:38px !important;
+      flex:1 1 auto !important;
+      box-sizing:border-box !important;
+    }
+    /* 两个框内的数字完全同款：字号字重行高对齐方式一致，仅颜色不同
+       （#id 选择器用于稳定压过 v14 全局输入框 13px/600 规则） */
+    #fxCalcAmount,
+    #fxCalcOutput.fx-calc-output {
+      font-family:'Plus Jakarta Sans','JetBrains Mono',sans-serif !important;
+      font-size:14px !important;
+      font-weight:800 !important;
+      line-height:24px !important;
+      text-align:right !important;
+    }
+    .fx-calc-row .currency-combo-input,
+    .fx-calc-row #fxCalcOutput.fx-calc-output {
+      font-family:'Plus Jakarta Sans','JetBrains Mono',sans-serif !important;
+      font-size:14px !important;
+      font-weight:800 !important;
+      line-height:24px !important;
+      text-align:right !important;
+    }
+    /* 结果框与金额框同款同高：透明内嵌显示，不再套第二层边框 */
+    .fx-calc-row #fxCalcOutput.fx-calc-output {
+      flex:1 1 auto !important;
+      min-width:0 !important;
+      box-sizing:border-box !important;
+      border:none !important;
+      background:transparent !important;
+      border-radius:0 !important;
+      box-shadow:none !important;
+      padding:0 2px !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:flex-end !important;
+      white-space:nowrap !important;
+      overflow:hidden !important;
+      max-width:100% !important;
+    }
+    /* 箭头：恒定单行、永不转向、垂直居中于两框中线 */
+    .fx-calc-row .fx-calc-arrow {
+      flex:0 0 auto !important;
+      width:auto !important;
+      min-width:0 !important;
+      align-self:stretch !important;
+      height:auto !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      padding:0 !important;
+      box-sizing:border-box !important;
+    }
+    .fx-calc-row .fx-calc-arrow svg { transform:none !important; }
+    /* 目标币种胶囊与金额框同高内嵌 */
+    .fx-calc-row #fxCalcTo.currency-combo-select {
+      height:auto !important;
+      min-height:28px !important;
+      max-height:none !important;
+      box-sizing:border-box !important;
+      width:auto !important;
+      max-width:none !important;
+      min-width:0 !important;
+      flex:0 0 auto !important;
+      align-self:center !important;
+      border-radius:9999px !important;
+      padding:0 22px 0 8px !important;
+      font-size:11px !important;
+      line-height:26px !important;
+    }
+    @media (max-width:430px) {
+      .fx-calc-row { gap:2px !important; }
+      .fx-calc-row .currency-amount-combo { padding:0 2px !important; gap:2px !important; }
+      .fx-calc-row .currency-combo-select,
+      .fx-calc-row #fxCalcTo {
+        font-size:10px !important;
+        padding:0 15px 0 5px !important;
+        background-position:right 4px center !important;
+      }
+      .fx-calc-row .currency-combo-input { padding-left:5px !important; padding-right:4px !important; }
+      .fx-calc-row .fx-calc-arrow svg { width:11px !important; height:11px !important; }
+      /* 窄屏两框同步降到 13px，保持同款同时避免结果数字被裁切 */
+      #fxCalcAmount,
+      .fx-calc-row #fxCalcOutput.fx-calc-output {
+        font-size:13px !important;
+        line-height:20px !important;
+      }
+      /* 窄屏压缩币种胶囊，把宽度尽量让给数字区 */
+      .fx-calc-row .currency-combo-select,
+      .fx-calc-row #fxCalcTo {
+        font-size:9px !important;
+        padding:0 11px 0 4px !important;
+        background-position:right 3px center !important;
+        min-height:24px !important;
+        line-height:22px !important;
+      }
+      .fx-calc-row .currency-amount-combo { gap:1px !important; }
+      #fxCalcCard { padding:8px !important; }
+      /* 下拉框按最宽选项撑开，窄屏需要显式限宽，把空间让给数字 */
+      #fxCalcFrom, #fxCalcTo { max-width:62px !important; }
+    }
+
+    /* 折算金额框：去掉浏览器原生上下调节钮，与右侧自定义胶囊风格一致 */
+    #fxCalcAmount {
+      -moz-appearance:textfield !important; appearance:textfield !important;
+    }
+    #fxCalcAmount::-webkit-outer-spin-button,
+    #fxCalcAmount::-webkit-inner-spin-button { -webkit-appearance:none !important; margin:0 !important; }
+
+    /* 窄屏：顶部演示提示按钮独占一行并允许所在行收缩，消除整页横向滚动 */
+    @media (max-width:639px) {
+      .shrink-0:has(#clearDemoOnlyBtn) {
+        flex-shrink:1 !important; min-width:0 !important; flex-wrap:wrap !important;
+      }
+      #clearDemoOnlyBtn { flex:1 0 100% !important; order:99; text-align:center; }
+    }
+
+    /* ===== 参考汇率：数字框 + 右侧上下微调按钮（仍可手动输入） ===== */
+    #fxRateGrid > div { min-width:0; }
+    .fx-rate-field { position:relative; display:flex; align-items:center; min-width:0; }
+    .fx-rate-field input[type="number"] {
+      width:100% !important; min-width:0 !important; max-width:100% !important;
+      padding-right:21px !important;
+      -moz-appearance:textfield !important; appearance:textfield !important;
+    }
+    .fx-rate-field input[type="number"]::-webkit-outer-spin-button,
+    .fx-rate-field input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance:none !important; margin:0 !important;
+    }
+    .fx-rate-stepper {
+      position:absolute !important; right:3px !important; top:50% !important;
+      transform:translateY(-50%) !important;
+      display:flex !important; flex-direction:column !important; gap:2px !important;
+    }
+    .fx-rate-step {
+      width:16px !important; height:11px !important;
+      display:flex !important; align-items:center !important; justify-content:center !important;
+      padding:0 !important; border:1px solid #e2e8f0 !important; border-radius:5px !important;
+      background:#f8fafc !important; color:#64748b !important; cursor:pointer !important;
+      line-height:0 !important; user-select:none !important; touch-action:manipulation !important;
+    }
+    .fx-rate-step svg { width:8px !important; height:8px !important; pointer-events:none !important; }
+    .fx-rate-step:hover { background:#e2e8f0 !important; color:#0f172a !important; }
+    .fx-rate-step:active { background:#cbd5e1 !important; }
+    .fx-rate-step:focus-visible { outline:2px solid #0284C7 !important; outline-offset:1px !important; }
+    .fx-rate-step[disabled] { opacity:.4 !important; cursor:not-allowed !important; }
+    @media (max-width:430px) {
+      .fx-rate-step { width:18px !important; height:13px !important; }
+      .fx-rate-step svg { width:9px !important; height:9px !important; }
+    }
+    </style>
+<style id="v31-monthly-people-auto-height">
+    /* Compact one-line fields matching the quick-entry popup; JS grows them on wrap. */
+    form textarea.monthly-people-field {
+      box-sizing: border-box !important;
+      display: block !important;
+      width: 100% !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      max-height: none !important;
+      padding: 6px 12px !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      background: #ffffff !important;
+      color: #1e293b !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      line-height: 18px !important;
+      resize: none !important;
+      overflow: hidden !important;
+    }
+  </style>
+<style id="batch1UnifiedControlSizing">
+    /* 第一批：统一指定控件为 38px；覆盖旧版重复样式，避免卡片/弹窗出现不同高度。 */
+    #monthlyDateInput, #travelDateInput,
+    #qlMonthlyDate, #qlTravelDate,
+    #modalMonthlyDate, #modalTravelDate,
+    #monthlyTimeInput, #travelTimeInput,
+    #qlMonthlyTime, #qlTravelTime,
+    #modalMonthlyTime, #modalTravelTime,
+    #qlMonthlyTimePreset, #qlTravelTimePreset,
+    #modalMonthlyTimePreset, #modalTravelTimePreset,
+    #monthlyCategoryInput, #travelCategorySelect,
+    #qlMonthlyCategory, #qlTravelCategory,
+    #modalMonthlyCategory, #modalTravelCategory,
+    #qlTravelTripSelect,
+            #newTripStartDateInput, #newTripEndDateInput,
+    #modalEditTripStartDate, #modalEditTripEndDate {
+      box-sizing: border-box !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      line-height: normal !important;
+    }
+    #monthlyDateInput, #travelDateInput,
+    #qlMonthlyDate, #qlTravelDate,
+    #modalMonthlyDate, #modalTravelDate,
+    #newTripStartDateInput, #newTripEndDateInput,
+    #modalEditTripStartDate, #modalEditTripEndDate {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+    #monthlyTimeInput, #travelTimeInput,
+    #qlMonthlyTime, #qlTravelTime,
+    #modalMonthlyTime, #modalTravelTime {
+      padding-left: 9px !important;
+      padding-right: 9px !important;
+    }
+    #monthlyCategoryInput, #travelCategorySelect,
+    #qlMonthlyCategory, #qlTravelCategory,
+    #modalMonthlyCategory, #modalTravelCategory {
+      font-weight: 600 !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    #qlTravelTripSelect {
+      width: auto !important;
+      max-width: 100% !important;
+      padding-left: 11px !important;
+      padding-right: 11px !important;
+      font-size: 14px !important;
+      font-weight: 700 !important;
+    }
+    @media (max-width: 639px) {
+      #qlTravelTripSelect { width: 100% !important; }
+    }
+    #monthlyUnifiedCurrencySelect, #travelUnifiedCurrencySelect,
+    #monthlyUnifiedConvertBtn, #travelUnifiedConvertBtn {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    /* 汇率换算输入/结果框与其币种选择器保持同一触控高度。 */
+    #fxCalcFrom, #fxCalcTo, #fxCalcAmount, #fxCalcOutput {
+      box-sizing: border-box !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      max-height: 38px !important;
+      display: flex;
+      align-items: center;
+    }
+    /* 金额/名称字段不再被固定高度锁死，宽度由所在网格或容器决定。 */
+    input[id*="Amount"], input[id*="Name"],
+    input[id$="AmountInput"], input[id$="NameInput"] {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
+    }
+    /* 备注字段改为可纵向扩展的多行输入；保留现有字体、边框和圆角风格。 */
+    #monthlyNoteInput, #travelNoteInput,
+    #qlMonthlyNote, #qlTravelNote,
+    #modalMonthlyNote, #modalTravelNote {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 38px !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 9px 12px !important;
+      line-height: 1.45 !important;
+      resize: vertical !important;
+      overflow-y: auto !important;
+      box-sizing: border-box !important;
+    }
+  </style>
+<style id="fixedExpenseQuickAddHeightAlignment">
+  /* 修正固定支出清单快速添加行：项目名称与币种/数额外框统一为 38px。
+     旧版项目名称受表单通用 44px 规则影响，而金额组合框被旧样式设为 34/40px，
+     因此两者外框高度不一致。 */
+  #addFixedBillForm {
+    align-items: center !important;
+  }
+  #addFixedBillForm #fixedNoteInput,
+  #addFixedBillForm .currency-amount-combo {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+  }
+  #addFixedBillForm #fixedNoteInput {
+    align-self: center !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 36px !important;
+  }
+  #addFixedBillForm .currency-amount-combo {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px 4px !important;
+  }
+  #addFixedBillForm .currency-amount-combo > .relative {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+  #addFixedBillForm .currency-amount-combo .currency-combo-input {
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    box-sizing: border-box !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    line-height: 24px !important;
+  }
+  #addFixedBillForm #fixedDatePickerBtn {
+    height: 38px !important;
+    min-height: 38px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
+<style id="global-vertical-spacing-standard">
+  /* 全局垂直间距规范：表单字段/模块 12px，紧密关联控件 8px。 */
+  .space-y-2 > :not([hidden]) ~ :not([hidden]),
+  .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 8px !important;
+    margin-bottom: 0 !important;
+  }
+  .space-y-3 > :not([hidden]) ~ :not([hidden]),
+  .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+  .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  .space-y-5 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 12px !important;
+    margin-bottom: 0 !important;
+  }
+  /* 所有编辑弹窗表单采用统一字段行距。 */
+  [id$="Modal"] form,
+  [id*="EditModal"] form,
+  #detailBudgetForm,
+  #monthlyExpenseForm,
+  #travelExpenseForm,
+  #addFixedBillForm {
+    row-gap: 12px !important;
+  }
+  /* 固定支出列表与其它动态列表统一为 8px 项目间距。 */
+  #fixedBillsList {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  /* 固定支出新增区域与列表、列表与汇总区域之间为 12px。 */
+  #fixedExpenseCard > #fixedBillsList {
+    margin-top: 12px !important;
+  }
+</style>
+<style id="fixed-expense-second-batch-layout">
+  /* 第二批：固定支出新增行的金额组合与扣款日期统一为 38px。 */
+  #addFixedBillForm {
+    align-items: center !important;
+  }
+  #addFixedBillForm .currency-amount-combo {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 0 3px !important;
+    overflow: hidden !important;
+  }
+  #addFixedBillForm .currency-amount-combo > .relative {
+    height: 34px !important;
+    min-height: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  #addFixedBillForm .currency-amount-combo .currency-combo-select,
+  #addFixedBillForm .currency-amount-combo .currency-combo-input {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  #addFixedBillForm #fixedDatePickerBtn {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  #addFixedBillForm > div[title*="扣款日期"] {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    align-self: center !important;
+  }
+  #addFixedBillForm #fixedDateInput {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+
+  /* 编辑弹窗：币种金额与扣款日期并排，两个外框同为 38px。 */
+  #fixedEditModalForm .fixed-edit-payment-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 10px !important;
+    align-items: end !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #fixedEditModalForm .fixed-edit-payment-cell {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #fixedEditModalForm .fixed-edit-payment-cell .currency-amount-combo {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  #fixedEditModalForm .fixed-edit-payment-cell .currency-combo-select,
+  #fixedEditModalForm .fixed-edit-payment-cell .currency-combo-input {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  #fixedEditModalForm #modalFixedDateInput {
+    display: block !important;
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+    padding: 0 8px !important;
+    line-height: 36px !important;
+    text-align: center !important;
+    text-align-last: center !important;
+    vertical-align: middle !important;
+  }
+  #fixedEditModalForm .fixed-edit-payment-cell > label {
+    display: block !important;
+    margin-bottom: 4px !important;
+    line-height: 1.25 !important;
+  }
+  @media (max-width: 360px) {
+    #fixedEditModalForm .fixed-edit-payment-row { gap: 7px !important; }
+    #fixedEditModalForm .fixed-edit-payment-cell .currency-combo-input { min-width: 0 !important; }
+  }
+</style>
+<style id="fixed-expense-second-batch-row-final-fix">
+  /* 第二批修正：编辑固定支出时，币种金额与扣款日期必须始终并排。
+     放在样式表末尾，覆盖旧版针对日期字段的全宽布局规则。 */
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-auto-flow: row !important;
+    align-items: end !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row > .fixed-edit-payment-cell {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row .currency-amount-combo,
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row #modalFixedDateInput {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    box-sizing: border-box !important;
+  }
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row #modalFixedDateInput {
+    display: block !important;
+    flex: none !important;
+    padding: 0 8px !important;
+    line-height: 36px !important;
+    text-align: center !important;
+    text-align-last: center !important;
+  }
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row .currency-combo-select,
+  #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row .currency-combo-input {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  @media (max-width: 370px) {
+    #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 7px !important;
+    }
+  }
+</style>
+<style id="fixed-expense-paid-inline-row">
+    /* 固定支出编辑弹窗：按 4:3:1 分配币种金额、扣款日期、已缴。 */
+    #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row-with-paid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 1fr) !important;
+      align-items: end !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row-with-paid .fixed-edit-payment-cell {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row-with-paid .fixed-edit-paid-cell {
+      min-width: 0 !important;
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+    #fixedEditModal #fixedEditModalForm .fixed-edit-paid-cell > label:first-child {
+      white-space: nowrap !important;
+      text-align: center !important;
+    }
+    #fixedEditModal #fixedEditModalForm .fixed-edit-paid-toggle {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 38px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      cursor: pointer !important;
+    }
+    #fixedEditModal #fixedEditModalForm #modalFixedPaidCheckbox {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      width: 19px !important;
+      height: 19px !important;
+      min-width: 19px !important;
+      min-height: 19px !important;
+      margin: 0 !important;
+      flex: 0 0 19px !important;
+      border: 1.6px solid #94a3b8 !important;
+      border-radius: 50% !important;
+      background-color: #ffffff !important;
+      display: inline-grid !important;
+      place-content: center !important;
+      cursor: pointer !important;
+    }
+    #fixedEditModal #fixedEditModalForm #modalFixedPaidCheckbox:checked {
+      border-color: #059669 !important;
+      background-color: #059669 !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3.2 3.2L13 4.8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: center !important;
+      background-size: 12px 12px !important;
+    }
+    #fixedEditModal #fixedEditModalForm #modalFixedPaidCheckbox:focus-visible {
+      outline: 3px solid rgba(16, 185, 129, .22) !important;
+      outline-offset: 2px !important;
+    }
+    #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row-with-paid #modalFixedDateInput {
+      min-width: 0 !important;
+      width: 100% !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      padding: 0 4px !important;
+      font-size: 11px !important;
+      border-radius: 12px !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 380px) {
+      #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row-with-paid {
+        gap: 5px !important;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 1fr) !important;
+      }
+      #fixedEditModal #fixedEditModalForm .fixed-edit-payment-row-with-paid #modalFixedDateInput {
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        font-size: 10px !important;
+      }
+    }
+  </style>
+
+<style id="final-unified-currency-controls-30px">
+  /* Single authoritative rule for both pages; kept last in the stylesheet cascade. */
+  #monthlyUnifiedCurrencySelect,
+  #monthlyUnifiedConvertBtn,
+  #travelUnifiedCurrencySelect,
+  #travelUnifiedConvertBtn {
+    box-sizing: border-box !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    max-height: 30px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 28px !important;
+  }
+  #monthlyUnifiedConvertBtn,
+  #travelUnifiedConvertBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
 
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1193,9 +1850,7 @@ select[aria-label*="垫付"],
       <!-- Row 1: Brand Logo + Title "轻账本" -->
       <div class="flex items-center justify-between gap-2">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group focus:outline-none">
-          <div id="headerIconBadge" class="w-9 h-9 rounded-2xl theme-primary-btn flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform text-base">
-            📒
-          </div>
+          <div id="headerIconBadge" class="w-9 h-9 rounded-2xl theme-primary-btn flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform text-base"><img src="./ledger-app-icon-512.png?v=37" alt="轻账本图标" class="w-full h-full object-cover rounded-2xl" /></div>
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
@@ -1362,49 +2017,62 @@ select[aria-label*="垫付"],
         </select>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-5 bg-slate-50/90 rounded-2xl p-4 border border-slate-200/75 space-y-2.5">
+      <div class="grid grid-cols-1 gap-4 items-start">
+        <div id="fxCalcCard" class="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/75 space-y-2.5">
           <div class="text-xs font-bold text-slate-700">快速汇率换算</div>
-          <div class="currency-amount-combo">
-            <select id="fxCalcFrom" aria-label="折算源币种" class="currency-combo-select">
-              <option value="CAD">CA$ (CAD)</option>
-              <option value="CNY">¥ (CNY)</option>
-              <option value="USD">US$ (USD)</option>
-              <option value="JPY">JP¥ (JPY)</option>
-              <option value="EUR">€ (EUR)</option>
-              <option value="GBP">£ (GBP)</option>
-              <option value="HKD">HK$ (HKD)</option>
-              <option value="THB">฿ (THB)</option>
-              <option value="KRW">₩ (KRW)</option>
-            </select>
-            <input id="fxCalcAmount" type="number" step="0.01" value="100" aria-label="折算金额"
-              class="currency-combo-input num-display" />
-          </div>
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="text-slate-500 font-semibold">目标货币</span>
-            <select id="fxCalcTo" aria-label="折算目标币种"
-              class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-800 num-display focus:outline-none">
-              <option value="CNY">¥ (CNY)</option>
-              <option value="CAD">CA$ (CAD)</option>
-              <option value="USD">US$ (USD)</option>
-              <option value="JPY">JP¥ (JPY)</option>
-              <option value="EUR">€ (EUR)</option>
-              <option value="GBP">£ (GBP)</option>
-              <option value="HKD">HK$ (HKD)</option>
-              <option value="THB">฿ (THB)</option>
-              <option value="KRW">₩ (KRW)</option>
-            </select>
-          </div>
-          <div id="fxCalcOutput" class="text-sm font-extrabold theme-accent-icon num-display pt-0.5">
-            —
+
+          <div id="fxCalcInlineRow" class="fx-calc-row flex flex-wrap items-end gap-x-2.5 gap-y-2">
+            <div class="fx-calc-cell">
+              <div class="currency-amount-combo">
+              <select id="fxCalcFrom" aria-label="折算源币种" class="currency-combo-select">
+                <option value="CAD">CA$ (CAD)</option>
+                <option value="CNY">¥ (CNY)</option>
+                <option value="USD">US$ (USD)</option>
+                <option value="JPY">JP¥ (JPY)</option>
+                <option value="EUR">€ (EUR)</option>
+                <option value="GBP">£ (GBP)</option>
+                <option value="HKD">HK$ (HKD)</option>
+                <option value="THB">฿ (THB)</option>
+                <option value="KRW">₩ (KRW)</option>
+              </select>
+              <input id="fxCalcAmount" type="number" step="0.01" value="100" aria-label="折算金额"
+                class="currency-combo-input num-display" / inputmode="decimal">
+              </div>
+            </div>
+
+            <div class="fx-calc-arrow" aria-hidden="true">
+              <svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+
+            <div class="fx-calc-cell">
+              <div class="currency-amount-combo">
+                <select id="fxCalcTo" aria-label="折算目标币种" class="currency-combo-select">
+                  <option value="CNY">¥ (CNY)</option>
+                  <option value="CAD">CA$ (CAD)</option>
+                  <option value="USD">US$ (USD)</option>
+                  <option value="JPY">JP¥ (JPY)</option>
+                  <option value="EUR">€ (EUR)</option>
+                  <option value="GBP">£ (GBP)</option>
+                  <option value="HKD">HK$ (HKD)</option>
+                  <option value="THB">฿ (THB)</option>
+                  <option value="KRW">₩ (KRW)</option>
+                </select>
+                <div id="fxCalcOutput" role="status" aria-label="折算结果" class="fx-calc-output w-full px-2.5 rounded-xl border border-slate-200 bg-white text-sm font-extrabold theme-accent-icon num-display">
+                  —
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 space-y-2">
-          <div id="fxRateGridTitle" class="text-xs font-bold text-slate-700">
-            参考汇率设置（1 单位货币 = ? <span data-base-symbol>CA$</span>）
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div id="fxRateGridTitle" class="text-xs font-bold text-slate-700">
+              参考汇率设置（1 单位货币 = ? <span data-base-symbol>CA$</span>）
+            </div>
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">手动维护</span>
           </div>
-          <div id="fxRateGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="fxRateGrid" class="grid grid-cols-2 gap-2 sm:gap-2.5"></div>
         </div>
       </div>
       </div>
@@ -1482,7 +2150,7 @@ select[aria-label*="垫付"],
                 <span id="monthlyActiveDot" class="w-3.5 h-3.5 rounded-full bg-sky-500"></span>
               </button>
               <div id="monthlyPaletteMenu"
-                class="hidden absolute right-0 top-9 z-20 flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-slate-200/90 shadow-lg">
+                class="hidden absolute right-0 top-9 z-20 flex w-max min-w-max items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-slate-200/90 shadow-lg">
                 <button type="button" data-hero-swatch="blue" title="蓝" class="hero-swatch-btn w-4 h-4 rounded-full bg-sky-500"></button>
                 <button type="button" data-hero-swatch="green" title="绿" class="hero-swatch-btn w-4 h-4 rounded-full bg-emerald-500"></button>
                 <button type="button" data-hero-swatch="yellow" title="黄" class="hero-swatch-btn w-4 h-4 rounded-full bg-amber-400"></button>
@@ -1700,7 +2368,7 @@ select[aria-label*="垫付"],
               </span>
             </div>
             <input id="fixedAmountInput" type="number" step="0.01" min="0.01" required placeholder="数额" aria-label="数额"
-              class="currency-combo-input !w-20 sm:!w-24 !py-1 !px-2 !text-xs sm:!text-sm num-display" />
+              class="currency-combo-input !w-20 sm:!w-24 !py-1 !px-2 !text-xs sm:!text-sm num-display" / inputmode="decimal">
           </div>
 
           <!-- 3. 日期选择按钮（可选，默认当月1号） -->
@@ -1887,14 +2555,14 @@ select[aria-label*="垫付"],
                     <option value="HKD">HK$ (HKD)</option>
                   </select>
                   <input id="monthlyAmountInput" type="number" step="0.01" min="0.01" required placeholder="0.00"
-                    class="currency-combo-input num-display" />
+                    class="currency-combo-input num-display" / inputmode="decimal">
                 </div>
               </div>
 
               <div>
                 <label for="monthlyNoteInput" class="block text-xs font-semibold text-slate-600 mb-1">备注说明</label>
-                <input id="monthlyNoteInput" type="text" placeholder="例如：午市简餐、超市生鲜..."
-                  class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-sm focus:outline-none" />
+                <textarea id="monthlyNoteInput" type="text" placeholder="例如：午市简餐、超市生鲜..."
+                  class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-sm focus:outline-none"  rows="1"></textarea>
               </div>
 
               <div class="bg-slate-50/85 border border-slate-200/75 rounded-2xl p-3 space-y-2">
@@ -1902,13 +2570,11 @@ select[aria-label*="垫付"],
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label for="monthlyPayerInput" class="block text-[11px] font-semibold text-slate-600 mb-1">垫付人</label>
-                    <input id="monthlyPayerInput" type="text" placeholder="选填，如：我"
-                      class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none" />
+                    <textarea id="monthlyPayerInput" rows="1" class="monthly-people-field" placeholder="选填，如：我" oninput="resizeMonthlyPeopleField(this)"></textarea>
                   </div>
                   <div>
                     <label for="monthlySplitInput" class="block text-[11px] font-semibold text-slate-600 mb-1">分摊成员（逗号/空格分隔）</label>
-                    <input id="monthlySplitInput" type="text" placeholder="选填，默认不选"
-                      class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none" />
+                    <textarea id="monthlySplitInput" rows="1" class="monthly-people-field" placeholder="选填，默认不选" oninput="resizeMonthlyPeopleField(this)"></textarea>
                   </div>
                 </div>
               </div>
@@ -2009,7 +2675,7 @@ select[aria-label*="垫付"],
                   <span id="travelActiveDot" class="w-3.5 h-3.5 rounded-full bg-amber-400"></span>
                 </button>
                 <div id="travelPaletteMenu"
-                  class="hidden absolute right-0 top-9 z-20 flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-slate-200/90 shadow-lg">
+                  class="hidden absolute right-0 top-9 z-20 flex w-max min-w-max items-center gap-1.5 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-slate-200/90 shadow-lg">
                   <button type="button" data-travel-swatch="blue" title="蓝" class="travel-swatch-btn w-4 h-4 rounded-full bg-sky-500"></button>
                   <button type="button" data-travel-swatch="green" title="绿" class="travel-swatch-btn w-4 h-4 rounded-full bg-emerald-500"></button>
                   <button type="button" data-travel-swatch="yellow" title="黄" class="travel-swatch-btn w-4 h-4 rounded-full bg-amber-400"></button>
@@ -2225,7 +2891,69 @@ select[aria-label*="垫付"],
             <div id="travelExpenseList" class="divide-y divide-slate-100 max-h-[560px] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- 2. 旅行“记一笔消费”卡片（独占一行，放最后） -->
+
+        </div>
+
+        <!-- Travel AA Settlement Card (Collapsed by default: aaCardOpen: false) -->
+        <div id="aaSettlementCard" class="bento-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl theme-soft-badge flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
+                <span>旅行 A钱 · AA 结算方案</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">支持按各原币独立 AA 结算与折合当前首栏币种汇总结算</p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button id="toggleAaBodyBtn" type="button"
+                class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                <span id="toggleAaBodyText">展开明细</span>
+              </button>
+              <button id="copyAaSummaryBtn" type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold theme-primary-btn transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>一键复制结算单</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="aaCollapsibleBody" class="hidden space-y-4 pt-3 border-t border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/75">
+              <div id="tripMembersChipsList" class="flex flex-wrap items-center gap-2"></div>
+              <form id="addTripMemberForm" class="flex items-center gap-2 shrink-0">
+                <input id="newTripMemberInput" type="text" placeholder="新增成员姓名"
+                  class="w-32 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none" />
+                <button type="submit"
+                  class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                  + 添加
+                </button>
+              </form>
+            </div>
+
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
+              <button id="aaTabPerCurrencyBtn" type="button"
+                class="py-2 px-3 rounded-xl transition-all">
+                各原币独立 AA 结算
+              </button>
+              <button id="aaTabConsolidatedBtn" type="button"
+                class="py-2 px-3 rounded-xl transition-all num-display">
+                折合（JP¥）汇总结算
+              </button>
+            </div>
+
+            <div id="travelSettlementContainer" class="space-y-4"></div>
+          </div>
+
+        </div>
+
+        <!-- 2. 旅行“记一笔消费”卡片（独占一行，放最后） -->
           <div class="w-full bento-card p-5 space-y-3.5">
             <button id="toggleTravelEntryCollapseBtn" type="button" aria-expanded="false"
               class="w-full flex items-center justify-between gap-2 text-left focus:outline-none">
@@ -2330,7 +3058,7 @@ select[aria-label*="垫付"],
                         <option value="CNY">¥ (CNY)</option>
                       </select>
                       <input id="travelPaidAmountInput" type="number" step="0.01" min="0.01" required placeholder="0.00"
-                        class="currency-combo-input !py-1 !px-2 !text-xs num-display" />
+                        class="currency-combo-input !py-1 !px-2 !text-xs num-display" / inputmode="decimal">
                     </div>
                   </div>
 
@@ -2354,15 +3082,15 @@ select[aria-label*="垫付"],
                         <option value="CNY">¥ (CNY)</option>
                       </select>
                       <input id="travelLocalAmountInput" type="number" step="0.01" min="0" placeholder="留空自动折算"
-                        class="currency-combo-input !py-1 !px-2 !text-xs num-display" />
+                        class="currency-combo-input !py-1 !px-2 !text-xs num-display" / inputmode="decimal">
                     </div>
                   </div>
                 </div>
 
                 <div>
                   <label for="travelNoteInput" class="block text-xs font-semibold text-slate-600 mb-1">消费描述 / 备注</label>
-                  <input id="travelNoteInput" type="text" placeholder="例如：新干线车票、居酒屋..."
-                    class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none" />
+                  <textarea id="travelNoteInput" type="text" placeholder="例如：新干线车票、居酒屋..."
+                    class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none"  rows="1"></textarea>
                 </div>
 
                 <div class="bg-white/95 border border-slate-200/80 rounded-xl p-3 space-y-3">
@@ -2393,66 +3121,6 @@ select[aria-label*="垫付"],
               </form>
             </div>
           </div>
-        </div>
-
-        <!-- Travel AA Settlement Card (Collapsed by default: aaCardOpen: false) -->
-        <div id="aaSettlementCard" class="bento-card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <span class="w-8 h-8 rounded-xl theme-soft-badge flex items-center justify-center">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                  </svg>
-                </span>
-                <span>旅行 A钱 · AA 结算方案</span>
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">支持按各原币独立 AA 结算与折合当前首栏币种汇总结算</p>
-            </div>
-
-            <div class="flex items-center gap-2 self-start sm:self-auto">
-              <button id="toggleAaBodyBtn" type="button"
-                class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
-                <span id="toggleAaBodyText">展开明细</span>
-              </button>
-              <button id="copyAaSummaryBtn" type="button"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold theme-primary-btn transition-colors">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                </svg>
-                <span>一键复制结算单</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="aaCollapsibleBody" class="hidden space-y-4 pt-3 border-t border-slate-100">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/75">
-              <div id="tripMembersChipsList" class="flex flex-wrap items-center gap-2"></div>
-              <form id="addTripMemberForm" class="flex items-center gap-2 shrink-0">
-                <input id="newTripMemberInput" type="text" placeholder="新增成员姓名"
-                  class="w-32 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold focus:outline-none" />
-                <button type="submit"
-                  class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                  + 添加
-                </button>
-              </form>
-            </div>
-
-            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
-              <button id="aaTabPerCurrencyBtn" type="button"
-                class="py-2 px-3 rounded-xl transition-all">
-                各原币独立 AA 结算
-              </button>
-              <button id="aaTabConsolidatedBtn" type="button"
-                class="py-2 px-3 rounded-xl transition-all num-display">
-                折合（JP¥）汇总结算
-              </button>
-            </div>
-
-            <div id="travelSettlementContainer" class="space-y-4"></div>
-          </div>
-
-        </div>
       </div>
     </section>
   </main>
@@ -2592,7 +3260,7 @@ select[aria-label*="垫付"],
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input id="qlPresetDefaultAmountInput" type="number" step="0.01" min="0" placeholder="默认金额（选填）" aria-label="默认金额"
-              class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold num-display focus:outline-none" />
+              class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold num-display focus:outline-none" / inputmode="decimal">
             <input id="qlPresetNoteInput" type="text" placeholder="默认备注（选填，默认同名称）" aria-label="默认备注"
               class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none" />
           </div>
@@ -2657,14 +3325,14 @@ select[aria-label*="垫付"],
               <option value="HKD">HK$ (HKD)</option>
             </select>
             <input id="qlMonthlyAmount" type="number" step="0.01" min="0.01" required placeholder="0.00"
-              class="currency-combo-input num-display" />
+              class="currency-combo-input num-display" / inputmode="decimal">
           </div>
         </div>
 
         <div>
           <label for="qlMonthlyNote" class="block text-xs font-semibold text-slate-600 mb-1">备注说明</label>
-          <input id="qlMonthlyNote" type="text" placeholder="例如：咖啡、超市采购..."
-            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm focus:outline-none" />
+          <textarea id="qlMonthlyNote" type="text" placeholder="例如：咖啡、超市采购..."
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm focus:outline-none"  rows="1"></textarea>
         </div>
 
         <div class="bg-slate-50/85 border border-slate-200/75 rounded-2xl p-3 space-y-2">
@@ -2758,7 +3426,7 @@ select[aria-label*="垫付"],
                   <option value="CNY">¥ (CNY)</option>
                 </select>
                 <input id="qlTravelPaidAmount" type="number" step="0.01" min="0.01" required placeholder="0.00"
-                  class="currency-combo-input !py-1 !px-2 !text-xs num-display" />
+                  class="currency-combo-input !py-1 !px-2 !text-xs num-display" / inputmode="decimal">
               </div>
             </div>
 
@@ -2777,15 +3445,15 @@ select[aria-label*="垫付"],
                   <option value="CNY">¥ (CNY)</option>
                 </select>
                 <input id="qlTravelLocalAmount" type="number" step="0.01" min="0" placeholder="留空自动折算"
-                  class="currency-combo-input !py-1 !px-2 !text-xs num-display" />
+                  class="currency-combo-input !py-1 !px-2 !text-xs num-display" / inputmode="decimal">
               </div>
             </div>
           </div>
 
           <div>
             <label for="qlTravelNote" class="block text-xs font-semibold text-slate-600 mb-1">消费描述 / 备注</label>
-            <input id="qlTravelNote" type="text" placeholder="例如：新干线、酒店、晚餐..."
-              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none" />
+            <textarea id="qlTravelNote" type="text" placeholder="例如：新干线、酒店、晚餐..."
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none"  rows="1"></textarea>
           </div>
 
           <div class="bg-white/95 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
@@ -3001,7 +3669,7 @@ select[aria-label*="垫付"],
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">1 单位当地货币 = ? CA$</label>
             <input id="newTripRateInput" type="number" step="0.000001" min="0.000001" value="1" required
-              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold num-display focus:outline-none" />
+              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold num-display focus:outline-none" / inputmode="decimal">
           </div>
         </div>
 
@@ -3076,7 +3744,7 @@ select[aria-label*="垫付"],
           <div>
             <label for="modalEditTripRate" class="block text-xs font-semibold text-slate-600 mb-1">1 当地货币 = ? CA$</label>
             <input id="modalEditTripRate" type="number" step="0.000001" min="0.000001" required
-              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold num-display focus:outline-none" />
+              class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold num-display focus:outline-none" / inputmode="decimal">
           </div>
         </div>
 
@@ -3123,33 +3791,34 @@ select[aria-label*="垫付"],
             class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-bold focus:outline-none" />
         </div>
 
-        <div>
-          <label for="modalFixedAmountInput" class="block text-xs font-semibold text-slate-600 mb-1">币种与数额</label>
-          <div class="currency-amount-combo">
-            <select id="modalFixedCurrencySelect" aria-label="固定支出币种" class="currency-combo-select">
-              <option value="CAD">CA$ (CAD)</option>
-              <option value="CNY">¥ (CNY)</option>
-              <option value="USD">US$ (USD)</option>
-              <option value="EUR">€ (EUR)</option>
-              <option value="GBP">£ (GBP)</option>
-            </select>
-            <input id="modalFixedAmountInput" type="number" step="0.01" min="0" required
-              class="currency-combo-input num-display" />
+        <div class="fixed-edit-payment-row fixed-edit-payment-row-with-paid">
+          <div class="fixed-edit-payment-cell">
+            <label for="modalFixedAmountInput" class="block text-xs font-semibold text-slate-600 mb-1">币种与数额</label>
+            <div class="currency-amount-combo">
+              <select id="modalFixedCurrencySelect" aria-label="固定支出币种" class="currency-combo-select">
+                <option value="CAD">CA$ (CAD)</option>
+                <option value="CNY">¥ (CNY)</option>
+                <option value="USD">US$ (USD)</option>
+                <option value="EUR">€ (EUR)</option>
+                <option value="GBP">£ (GBP)</option>
+              </select>
+              <input id="modalFixedAmountInput" type="number" step="0.01" min="0" required
+                class="currency-combo-input num-display" / inputmode="decimal">
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label for="modalFixedDateInput" class="block text-xs font-semibold text-slate-600 mb-1">扣款日期</label>
-          <input id="modalFixedDateInput" type="date"
-            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-bold num-display focus:outline-none" />
-        </div>
+          <div class="fixed-edit-payment-cell">
+            <label for="modalFixedDateInput" class="block text-xs font-semibold text-slate-600 mb-1">扣款日期</label>
+            <input id="modalFixedDateInput" type="date"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-bold num-display focus:outline-none" />
+          </div>
 
-        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-2xl border border-slate-200/75">
-          <span class="text-xs font-bold text-slate-700">缴费状态</span>
-          <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer select-none">
-            <input id="modalFixedPaidCheckbox" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            <span>已缴（勾选后显示删除线）</span>
-          </label>
+          <div class="fixed-edit-paid-cell">
+            <label for="modalFixedPaidCheckbox" class="block text-xs font-semibold text-slate-600 mb-1">已缴</label>
+            <label class="fixed-edit-paid-toggle" title="勾选表示已缴费" aria-label="已缴">
+              <input id="modalFixedPaidCheckbox" type="checkbox" aria-label="已缴" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            </label>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 pt-1">
@@ -3183,17 +3852,12 @@ select[aria-label*="垫付"],
 
       <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/75 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-700">账本图标</span>
-          <span id="modalCurrentIconText" class="text-sm font-bold">📒</span>
+          <span class="text-xs font-bold text-slate-700">主屏幕图标</span>
+          <span class="text-xs font-semibold text-slate-500">轻账本专属图标</span>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-pick-icon="📒" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">📒</button>
-          <button type="button" data-pick-icon="🌿" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🌿</button>
-          <button type="button" data-pick-icon="🍃" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🍃</button>
-          <button type="button" data-pick-icon="🍁" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🍁</button>
-          <button type="button" data-pick-icon="✈️" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">✈️</button>
-          <button type="button" data-pick-icon="🧳" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">🧳</button>
-          <button type="button" data-pick-icon="💎" class="pick-icon-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm hover:border-slate-400">💎</button>
+        <div class="flex items-center gap-3">
+          <img id="modalCurrentIconText" src="./ledger-app-icon-512.png?v=37" alt="轻账本图标预览" class="w-16 h-16 rounded-2xl object-cover shadow-sm" />
+          <span class="text-xs text-slate-600">添加到 iPhone 主屏幕后，将显示这款奶油黄色笔记本图标。</span>
         </div>
       </div>
 
@@ -3299,14 +3963,14 @@ select[aria-label*="垫付"],
               <option value="HKD">HK$ (HKD)</option>
             </select>
             <input id="modalMonthlyAmount" type="number" step="0.01" min="0.01" required
-              class="currency-combo-input num-display" />
+              class="currency-combo-input num-display" / inputmode="decimal">
           </div>
         </div>
 
         <div>
           <label for="modalMonthlyNote" class="block text-xs font-semibold text-slate-600 mb-1">备注说明</label>
-          <input id="modalMonthlyNote" type="text"
-            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm focus:outline-none" />
+          <textarea id="modalMonthlyNote" type="text"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm focus:outline-none"  rows="1"></textarea>
         </div>
 
         <div class="bg-slate-50/85 border border-slate-200/75 rounded-2xl p-3 space-y-2">
@@ -3314,13 +3978,11 @@ select[aria-label*="垫付"],
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label for="modalMonthlyPayer" class="block text-[11px] font-semibold text-slate-600 mb-1">垫付人</label>
-              <input id="modalMonthlyPayer" type="text" placeholder="选填"
-                class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none" />
+              <textarea id="modalMonthlyPayer" rows="1" class="monthly-people-field" placeholder="选填" oninput="resizeMonthlyPeopleField(this)"></textarea>
             </div>
             <div>
               <label for="modalMonthlySplit" class="block text-[11px] font-semibold text-slate-600 mb-1">分摊成员</label>
-              <input id="modalMonthlySplit" type="text" placeholder="逗号/空格分隔，选填"
-                class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold focus:outline-none" />
+              <textarea id="modalMonthlySplit" rows="1" class="monthly-people-field" placeholder="逗号/空格分隔，选填" oninput="resizeMonthlyPeopleField(this)"></textarea>
             </div>
           </div>
         </div>
@@ -3391,7 +4053,7 @@ select[aria-label*="垫付"],
                 <option value="CNY">¥ (CNY)</option>
               </select>
               <input id="modalTravelPaidAmount" type="number" step="0.01" min="0.01" required
-                class="currency-combo-input !py-1 !px-2 !text-xs num-display" />
+                class="currency-combo-input !py-1 !px-2 !text-xs num-display" / inputmode="decimal">
             </div>
           </div>
 
@@ -3410,15 +4072,15 @@ select[aria-label*="垫付"],
                 <option value="CNY">¥ (CNY)</option>
               </select>
               <input id="modalTravelLocalAmount" type="number" step="0.01" min="0" placeholder="留空自动折算"
-                class="currency-combo-input !py-1 !px-2 !text-xs num-display" />
+                class="currency-combo-input !py-1 !px-2 !text-xs num-display" / inputmode="decimal">
             </div>
           </div>
         </div>
 
         <div>
           <label for="modalTravelNote" class="block text-xs font-semibold text-slate-600 mb-1">消费描述 / 备注</label>
-          <input id="modalTravelNote" type="text"
-            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none" />
+          <textarea id="modalTravelNote" type="text"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none"  rows="1"></textarea>
         </div>
 
         <div class="bg-white/95 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
@@ -3548,8 +4210,8 @@ select[aria-label*="垫付"],
 
     const DEFAULT_RATES_TO_CAD = {
       CAD: 1,
-      CNY: 0.19,
-      USD: 1.38,
+      CNY: 0.2148,
+      USD: 1.4400,
       JPY: 0.0091,
       EUR: 1.49,
       GBP: 1.75,
@@ -3730,7 +4392,39 @@ select[aria-label*="垫付"],
 
     function getTodayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function getCurrentTimeHHMM() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
-    function normalizeHHMM(val) { const m = String(val || '').trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/); return m ? `${String(Number(m[1])).padStart(2, '0')}:${m[2]}` : getCurrentTimeHHMM(); }
+    function normalizeHHMM(val) {
+      const raw = String(val || '').trim();
+      if (!raw) return getCurrentTimeHHMM();
+      let hour, minute;
+      const colon = raw.match(/^([0-9]{1,2}):([0-9]{2})$/);
+      if (colon) { hour = Number(colon[1]); minute = Number(colon[2]); }
+      else if (/^\d{1,4}$/.test(raw)) {
+        if (raw.length <= 2) { hour = 0; minute = Number(raw); }
+        else if (raw.length === 3) { hour = Number(raw.slice(0, 1)); minute = Number(raw.slice(1)); }
+        else { hour = Number(raw.slice(0, 2)); minute = Number(raw.slice(2)); }
+      } else return '';
+      if (hour > 23 || minute > 59) return '';
+      return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+    }
+    function bindTimeInputFormatting() {
+      const ids = ['monthlyTimeInput','travelTimeInput','qlMonthlyTime','qlTravelTime','modalMonthlyTime','modalTravelTime'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.timeFormatBound === '1') return;
+        el.dataset.timeFormatBound = '1';
+        el.addEventListener('input', () => {
+          const raw = el.value.trim();
+          if (!/^\d{4}$/.test(raw)) return;
+          const formatted = normalizeHHMM(raw);
+          if (formatted) el.value = formatted;
+        });
+        el.addEventListener('blur', () => {
+          if (!el.value.trim()) return;
+          const formatted = normalizeHHMM(el.value);
+          if (formatted) el.value = formatted;
+        });
+      });
+    }
     function applyTimePresetToInput(inputId, val) { if (!val) return; const el = document.getElementById(inputId); if (el) { el.value = val; el.focus(); } }
     function getCurrentMonthISO() { return getTodayISO().slice(0, 7); }
     function shiftMonthISO(monthStr, delta) { const [y, m] = monthStr.split('-').map(Number); const dt = new Date(y, (m - 1) + delta, 1); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; }
@@ -3933,7 +4627,11 @@ select[aria-label*="垫付"],
         const mConv = typeof parsed.monthlyUnifiedConvertToHeader === 'boolean' ? parsed.monthlyUnifiedConvertToHeader : true;
         const tConv = typeof parsed.travelUnifiedConvertToHeader === 'boolean' ? parsed.travelUnifiedConvertToHeader : true;
         
-        const tripsList = Array.isArray(parsed.trips) ? parsed.trips : [];
+        const legacyTravelColor = ['blue', 'green', 'yellow', 'pink', 'purple'].includes(parsed.travelThemeColor) ? parsed.travelThemeColor : 'yellow';
+        const tripsList = (Array.isArray(parsed.trips) ? parsed.trips : []).map(trip => ({
+          ...trip,
+          themeColor: ['blue', 'green', 'yellow', 'pink', 'purple'].includes(trip.themeColor) ? trip.themeColor : legacyTravelColor
+        }));
         const activeTrip = tripsList.find(t => t.id === parsed.activeTripId) || tripsList[0] || null;
         const overridden = !!parsed.travelCurrencyOverridden;
         const resolvedTravelCurr = overridden
@@ -3998,7 +4696,8 @@ select[aria-label*="垫付"],
         btn.textContent = '清除演示记录';
         btn.className = 'rounded-xl bg-amber-100 text-amber-900 px-3 py-2 text-xs font-bold';
         btn.addEventListener('click', () => { if (confirm('只删除标记为演示的消费、固定支出和行程？请先备份。')) { clearDemoRecords(); btn.remove(); } });
-        document.getElementById('toggleFxPanelBtn')?.parentElement?.appendChild(btn);
+        const noticeHost = document.getElementById('toggleFxPanelBtn')?.parentElement;
+        if (noticeHost) { noticeHost.classList.add('flex-wrap'); noticeHost.appendChild(btn); }
       }
       setTimeout(() => showToast('当前账本包含演示数据。可在数据管理中备份，或使用清除演示数据按钮。'), 400);
     }
@@ -4749,52 +5448,33 @@ select[aria-label*="垫付"],
     }
 
     /* THEME & ICON */
-    function applyAppIcon(emoji) {
-      const icon = emoji || '📒';
-      appState.appIcon = icon;
-      document.getElementById('headerIconBadge').textContent = icon;
-      document.getElementById('modalCurrentIconText').textContent = icon;
+    function applyAppIcon() {
+      const iconPath = './ledger-app-icon-512.png?v=37';
+      const appleIconPath = './apple-touch-icon.png?v=37';
 
-      // 1. 桌面浏览器标签页 favicon 继续用 SVG（清晰、体积小）
-      const svg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0F766E"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="32">${icon}</text></svg>`
-      );
-      const faviconEl = document.getElementById('app-favicon');
-      if (faviconEl) faviconEl.href = `data:image/svg+xml,${svg}`;
-
-      // 2. iOS apple-touch-icon 用 Canvas 转成 180x180 PNG
-      const appleIconEl = document.getElementById('app-apple-touch-icon');
-      if (appleIconEl) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 180;
-        canvas.height = 180;
-        const ctx = canvas.getContext('2d');
-
-        // 画背景（iOS 会自己裁圆角，这里直接铺满方底更稳）
-        ctx.fillStyle = '#0F766E';
-        ctx.fillRect(0, 0, 180, 180);
-
-        // 居中画 emoji
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.fillText(icon, 90, 96);
-
-        appleIconEl.href = canvas.toDataURL('image/png');
+      const headerBadge = document.getElementById('headerIconBadge');
+      if (headerBadge) {
+        headerBadge.innerHTML = `<img src="${iconPath}" alt="轻账本图标" class="w-full h-full object-cover rounded-2xl" />`;
       }
+
+      const preview = document.getElementById('modalCurrentIconText');
+      if (preview) preview.src = iconPath;
+
+      const faviconEl = document.getElementById('app-favicon');
+      if (faviconEl) faviconEl.href = iconPath;
+
+      const appleIconEl = document.getElementById('app-apple-touch-icon');
+      if (appleIconEl) appleIconEl.href = appleIconPath;
     }
 
-    function applyAppIcon2(emoji) {
-      const icon = emoji || '📒';
-      appState.appIcon = icon;
-      document.getElementById('headerIconBadge').textContent = icon;
-      document.getElementById('modalCurrentIconText').textContent = icon;
-      const svg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0F766E"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="32">${icon}</text></svg>`
-      );
-      const url = `data:image/svg+xml,${svg}`;
-      document.getElementById('app-favicon').href = url;
-      document.getElementById('app-apple-touch-icon').href = url;
+    function applyAppIcon2() {
+      applyAppIcon();
+    }
+
+    function getTripThemeColor(trip) {
+      const keys = ['blue', 'green', 'yellow', 'pink', 'purple'];
+      const color = trip && trip.themeColor;
+      return keys.includes(color) ? color : 'yellow';
     }
 
     function applyPageTheme(colorKey, targetPage = null) {
@@ -4824,7 +5504,9 @@ select[aria-label*="垫付"],
           btn.className = `hero-swatch-btn w-4 h-4 rounded-full ${swTok.dotClass} transition-transform ${active ? `ring-2 ring-offset-1 ${tok.ringClass}` : 'hover:scale-110'}`;
         });
       } else {
-        appState.travelThemeColor = clean;
+        const activeTrip = typeof getCurrentTrip === 'function' ? getCurrentTrip() : null;
+        if (activeTrip) activeTrip.themeColor = clean;
+        appState.travelThemeColor = clean; // 兼容旧版数据与旧导出格式
         const card = document.getElementById('travelHeroCard');
         const grid = document.getElementById('travelKpiGrid');
         keys.forEach(k => {
@@ -4852,8 +5534,10 @@ select[aria-label*="垫付"],
 
     function syncActivePageAccentCss() {
       const isTravel = appState.activeTab === 'TRAVEL';
+      const activeTrip = isTravel && typeof getCurrentTrip === 'function' ? getCurrentTrip() : null;
+      const travelColor = activeTrip ? getTripThemeColor(activeTrip) : 'yellow';
       const colorKey = isTravel
-        ? (THEME_TOKENS[appState.travelThemeColor] ? appState.travelThemeColor : 'yellow')
+        ? travelColor
         : (THEME_TOKENS[appState.monthlyThemeColor] ? appState.monthlyThemeColor : 'blue');
       const tok = THEME_TOKENS[colorKey];
 
@@ -5254,6 +5938,8 @@ select[aria-label*="垫付"],
       document.getElementById('modalMonthlyNote').value = item.note || '';
       document.getElementById('modalMonthlyPayer').value = item.payer || '';
       document.getElementById('modalMonthlySplit').value = Array.isArray(item.participants) ? item.participants.join(', ') : '';
+      resizeMonthlyPeopleField(document.getElementById('modalMonthlyPayer'));
+      resizeMonthlyPeopleField(document.getElementById('modalMonthlySplit'));
 
       document.getElementById('editExpenseModal').classList.remove('hidden');
     }
@@ -5909,7 +6595,7 @@ select[aria-label*="垫付"],
       const mConvBtn = document.getElementById('monthlyUnifiedConvertBtn');
       const mConv = appState.monthlyUnifiedConvertToHeader !== undefined ? !!appState.monthlyUnifiedConvertToHeader : true;
       mConvBtn.textContent = `换算 ${getSymbol(mCurr)}`;
-      mConvBtn.className = `px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-colors num-display ${
+      mConvBtn.className = `h-[30px] min-h-[30px] max-h-[30px] px-3 rounded-xl border text-xs font-extrabold transition-colors num-display inline-flex items-center justify-center leading-none ${
         mConv ? 'theme-primary-btn border-transparent' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
       }`;
 
@@ -5943,7 +6629,7 @@ select[aria-label*="垫付"],
       const tConvBtn = document.getElementById('travelUnifiedConvertBtn');
       const tConv = appState.travelUnifiedConvertToHeader !== undefined ? !!appState.travelUnifiedConvertToHeader : true;
       tConvBtn.textContent = `换算 ${getSymbol(tCurr)}`;
-      tConvBtn.className = `px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-colors num-display ${
+      tConvBtn.className = `h-[30px] min-h-[30px] max-h-[30px] px-3 rounded-xl border text-xs font-extrabold transition-colors num-display inline-flex items-center justify-center leading-none ${
         tConv ? 'theme-primary-btn border-transparent' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
       }`;
 
@@ -6443,29 +7129,29 @@ select[aria-label*="垫付"],
         }
 
         if (item._isTravelCrossItem) {
+          const participantsStr = splitArr.length ? splitArr.join('、') : '';
           return `
-            <div class="py-3 flex items-start justify-between gap-2.5 hover:bg-slate-50/70 rounded-xl px-2 transition-colors">
+            <div class="py-3 flex items-stretch justify-between gap-2.5 hover:bg-slate-50/70 rounded-xl px-2 transition-colors">
               <button type="button" onclick="openTravelItemDetailModal(${jsStringArg(item.id)}, ${jsStringArg(item._tripId)})" class="min-w-0 flex-1 text-left focus:outline-none">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 shrink-0">
-                    ✈️ 行程：${escapeHtml(item._tripName || '旅行')}
-                  </span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(catColor)}"></span>
-                    <span>${escapeHtml(item.category || '其他开销')}</span>
-                  </span>
-                  <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.note || '无备注')}</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 shrink-0 truncate">✈️ 行程：${escapeHtml(item._tripName || '旅行')}</span>
                 </div>
-                <div class="text-[11px] text-slate-400 num-display mt-1">
-                  ${escapeHtml(item.date || '')}${escapeHtml(timeStr)} · 垫付：${escapeHtml(item.payer || '我')} · 分摊：${escapeHtml((item.participants || []).join('、') || '全员')}
+                <div class="flex items-center justify-between gap-2 min-w-0 mt-1">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(catColor)}"></span>
+                      <span>${escapeHtml(item.category || '其他开销')}</span>
+                    </span>
+                    <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.note || '无备注')}</span>
+                  </div>
+                  <div class="text-right shrink-0">${amountRightHtml}</div>
+                </div>
+                <div class="text-[11px] text-slate-400 num-display mt-1 truncate">
+                  ${escapeHtml(item.date || '')}${escapeHtml(timeStr)} · 垫付：${escapeHtml(payerStr || '我')}${participantsStr ? ` ｜分摊：${escapeHtml(participantsStr)}` : ''}
                 </div>
               </button>
 
-              <div class="flex items-start gap-2 shrink-0">
-                <div class="text-right">
-                  ${amountRightHtml}
-                </div>
-                <div class="flex items-center gap-0.5 pt-0.5">
+              <div class="flex items-end gap-0.5 shrink-0 pb-0.5">
                   <!-- 编辑：笔 + 下划线 icon -->
                   <button type="button" onclick="openEditTravelModal(${jsStringArg(item.id)}, ${jsStringArg(item._tripId)})" title="编辑行程记录（同步回旅行账本）" aria-label="编辑行程记录（同步回旅行账本）"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors">
@@ -6485,7 +7171,6 @@ select[aria-label*="垫付"],
                       <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                     </svg>
                   </button>
-                </div>
               </div>
             </div>
           `;
@@ -6762,7 +7447,7 @@ select[aria-label*="垫付"],
       syncAllCategorySelectors();
       syncUnifiedControlBars();
       syncCollapsibleEntryCards();
-      applyPageTheme(appState.travelThemeColor || 'yellow', 'travel');
+      applyPageTheme(getTripThemeColor(trip), 'travel');
       renderTripSwitcherDropdown();
 
       if (!trip) {
@@ -7156,7 +7841,7 @@ select[aria-label*="垫付"],
       const tripCurr = trip.localCurrency || 'JPY';
       const tViewCurr = getActivePageCurrency('TRAVEL');
       const tState = getTravelUnifiedState(trip);
-      const tok = THEME_TOKENS[appState.travelThemeColor] || THEME_TOKENS.yellow;
+      const tok = THEME_TOKENS[getTripThemeColor(trip)] || THEME_TOKENS.yellow;
 
       const unitCurr = tState.displayCurrency || tViewCurr;
       document.getElementById('travelDailyChartCurrencyBadge').textContent = `${getSymbol(unitCurr)} (${unitCurr})`;
@@ -7705,7 +8390,7 @@ select[aria-label*="垫付"],
               <div class="currency-amount-combo">
                 <span class="currency-combo-select pointer-events-none">${getSymbol(mCurr)} (${mCurr})</span>
                 <input id="detailBudgetInput" type="number" step="1" min="0" value="${Math.round(currentBudgetScoped)}" required
-                  class="currency-combo-input num-display" />
+                  class="currency-combo-input num-display" / inputmode="decimal">
               </div>
             </div>
             <button type="submit" class="w-full py-2.5 rounded-2xl theme-primary-btn text-xs sm:text-sm font-bold">
@@ -7848,6 +8533,35 @@ select[aria-label*="垫付"],
       document.getElementById('toggleFxPanelBtn').focus();
     }
 
+    /* 参考汇率步进量：按币种设定，未知币种按数量级自适应 */
+    const FX_RATE_STEP = {
+      CAD: 0.01, USD: 0.01, EUR: 0.01, GBP: 0.01,
+      CNY: 0.001, HKD: 0.001, THB: 0.0001,
+      JPY: 0.000001, KRW: 0.000001
+    };
+    const FX_RATE_MIN = 0.000001;
+    const FX_CHEV_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7"/></svg>';
+    const FX_CHEV_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>';
+
+    function getFxRateStep(code, value) {
+      const fixed = FX_RATE_STEP[code];
+      if (fixed) return fixed;
+      const v = Math.abs(Number(value) || 0);
+      if (v >= 100) return 1;
+      if (v >= 10) return 0.1;
+      if (v >= 1) return 0.01;
+      if (v >= 0.1) return 0.001;
+      if (v >= 0.01) return 0.0001;
+      if (v >= 0.001) return 0.00001;
+      return FX_RATE_MIN;
+    }
+
+    function fxStepDecimals(step) {
+      const s = Number(step);
+      if (!Number.isFinite(s) || s >= 1) return 0;
+      return Math.min(10, Math.max(0, Math.ceil(-Math.log10(s) - 1e-9)));
+    }
+
     function renderFxPanel() {
       const grid = document.getElementById('fxRateGrid');
       const baseCurr = getBaseCurrency();
@@ -7859,16 +8573,37 @@ select[aria-label*="垫付"],
       const codes = Object.keys(CURRENCY_META).filter(c => c !== baseCurr);
       grid.innerHTML = codes.map(code => {
         const val = Number(getRateToBase(code).toPrecision(10));
+        const step = getFxRateStep(code, val);
         return `
-          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-            <label class="block text-[11px] font-bold text-slate-600 mb-1 num-display">${getSymbol(code)} ${code} → ${baseSymbol}</label>
-            <input type="number" step="0.000001" min="0.000001" value="${val}"
-              onchange="updateFxRate(${jsStringArg(code)}, this.value)"
-              class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-extrabold num-display focus:outline-none" />
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 flex flex-col gap-1 min-w-0">
+            <div class="text-[11px] font-extrabold text-slate-500 num-display leading-none truncate">${baseSymbol} / ${code}</div>
+            <div class="fx-rate-field">
+              <input type="number" inputmode="decimal" step="${step}" min="${FX_RATE_MIN}" value="${val}" data-code="${code}"
+                onchange="updateFxRate(${jsStringArg(code)}, this.value)"
+                aria-label="${code} 参考汇率"
+                class="w-full min-w-0 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-extrabold num-display focus:outline-none text-right" /
+              <div class="fx-rate-stepper">
+                <button type="button" class="fx-rate-step" data-code="${code}" data-dir="1" aria-label="调高 ${code} 参考汇率">${FX_CHEV_UP}</button>
+                <button type="button" class="fx-rate-step" data-code="${code}" data-dir="-1" aria-label="调低 ${code} 参考汇率">${FX_CHEV_DOWN}</button>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
+      syncFxRateStepperState();
       recalcFxConverter();
+    }
+
+    /* 触底（最小汇率）时禁用向下按钮 */
+    function syncFxRateStepperState() {
+      const grid = document.getElementById('fxRateGrid');
+      if (!grid) return;
+      grid.querySelectorAll('.fx-rate-field').forEach(field => {
+        const input = field.querySelector('input[type="number"]');
+        const down = field.querySelector('.fx-rate-step[data-dir="-1"]');
+        if (!input || !down) return;
+        down.disabled = Number(input.value) <= FX_RATE_MIN;
+      });
     }
 
     function updateFxRate(code, rawVal) {
@@ -7878,25 +8613,131 @@ select[aria-label*="垫付"],
         renderFxPanel();
         return;
       }
-      if (!CURRENCY_META[code] || code === getBaseCurrency()) return;
-      // The input is expressed in the selected base, but storage is always CAD.
-      appState.ratesToCAD[code] = num * getRateToCAD(getBaseCurrency());
-      (appState.trips || []).forEach(t => { if (t.localCurrency === code) t.rateToCAD = appState.ratesToCAD[code]; });
+      if (applyFxRateValue(code, num, true)) showToast(`已更新 ${code} 参考汇率`);
+    }
+
+    /* 写回汇率（内部始终以 CAD 为基准）；正确处理编辑 CAD 时的反向换算 */
+    function applyFxRateValue(code, num, rerender) {
+      const baseCurr = getBaseCurrency();
+      if (!CURRENCY_META[code] || code === baseCurr) return false;
+      const safe = Math.max(FX_RATE_MIN, num);
+
+      // 面板显示：1 单位 code = safe 单位 baseCurr。
+      // 内部存储：1 单位 currency = ratesToCAD[currency] CAD，且 CAD 固定为 1。
+      // 因此编辑 CAD（且基准不是 CAD）时，应反向更新基准货币的 CAD 汇率。
+      const storedCode = code === 'CAD' ? baseCurr : code;
+      const storedRate = code === 'CAD'
+        ? 1 / safe
+        : safe * getRateToCAD(baseCurr);
+      if (!Number.isFinite(storedRate) || storedRate <= 0) return false;
+
+      appState.ratesToCAD[storedCode] = storedRate;
+      (appState.trips || []).forEach(t => {
+        if (t.localCurrency === storedCode) t.rateToCAD = storedRate;
+      });
       saveAppState();
-      renderFxPanel();
+      if (rerender) renderFxPanel();
       recalcFxConverter();
       if (appState.activeTab === 'MONTHLY') renderMonthlyDashboard();
       else renderTravelDashboard();
-      showToast(`已更新 ${code} 参考汇率`);
+      return true;
     }
+
+    /* 上下按钮：在当前显示值上加减一个自适应步进，保留手动输入能力 */
+    function stepFxRate(code, dir, silent) {
+      const grid = document.getElementById('fxRateGrid');
+      if (!grid) return;
+      const input = grid.querySelector('input[type="number"][data-code="' + code + '"]');
+      if (!input) return;
+      const current = Number(input.value);
+      const from = (Number.isFinite(current) && current > 0) ? current : Number(getRateToBase(code));
+      const step = getFxRateStep(code, from);
+      const dec = Math.min(10, fxStepDecimals(step) + 2);
+      let next = Number((from + dir * step).toFixed(dec));
+      if (!Number.isFinite(next) || next < FX_RATE_MIN) next = FX_RATE_MIN;
+      if (next === from) { syncFxRateStepperState(); return; }
+      input.value = String(Number(next.toPrecision(12)));
+      if (applyFxRateValue(code, Number(input.value), false)) {
+        syncFxRateStepperState();
+        if (!silent) showToast(`${code} 参考汇率 ${input.value}`);
+      }
+    }
+
+    /* 长按连续微调：首次点按立即生效，持续按住后自动连发 */
+    (function bindFxRateStepper() {
+      let holdTimer = null, repeatTimer = null;
+      const stopRepeat = () => {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+      };
+      const targetOf = node => (node && node.closest) ? node.closest('.fx-rate-step') : null;
+      document.addEventListener('pointerdown', e => {
+        const btn = targetOf(e.target);
+        if (!btn || btn.disabled) return;
+        e.preventDefault();
+        if (typeof btn.focus === 'function') btn.focus();
+        const code = btn.getAttribute('data-code');
+        const dir = Number(btn.getAttribute('data-dir'));
+        stepFxRate(code, dir, false);
+        stopRepeat();
+        holdTimer = setTimeout(() => { repeatTimer = setInterval(() => stepFxRate(code, dir, true), 70); }, 400);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        const btn = targetOf(e.target);
+        if (!btn || btn.disabled) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          stepFxRate(btn.getAttribute('data-code'), Number(btn.getAttribute('data-dir')), false);
+        }
+      });
+      ['pointerup', 'pointercancel', 'pointerleave', 'wheel'].forEach(ev =>
+        document.addEventListener(ev, stopRepeat, { passive: true }));
+      document.addEventListener('visibilitychange', stopRepeat);
+      window.addEventListener('beforeunload', stopRepeat);
+    })();
 
     function recalcFxConverter() {
       const amt = Number(document.getElementById('fxCalcAmount').value) || 0;
       const from = document.getElementById('fxCalcFrom').value;
       const to = document.getElementById('fxCalcTo').value;
       const out = convertBetween(amt, from, to);
-      document.getElementById('fxCalcOutput').textContent =
-        `${formatAmount(amt, from)} ≈ ${formatAmount(out, to)}`;
+      document.getElementById('fxCalcOutput').textContent = formatAmount(out, to);
+      fitFxCalcType();
+    }
+
+    /* 两个换算框共用同一档字号：宽度不足时同步等比缩小，既不裁字也保持同款 */
+    function fitFxCalcType() {
+      const amt = document.getElementById('fxCalcAmount');
+      const out = document.getElementById('fxCalcOutput');
+      if (!amt || !out) return;
+      amt.style.removeProperty('font-size');
+      out.style.removeProperty('font-size');
+      const ca = getComputedStyle(amt);
+      const co = getComputedStyle(out);
+      const base = Math.min(parseFloat(ca.fontSize) || 14, parseFloat(co.fontSize) || 14);
+      const ctx = fitFxCalcType.ctx || (fitFxCalcType.ctx = document.createElement('canvas').getContext('2d'));
+      const measure = (txt, st, size) => {
+        ctx.font = st.fontWeight + ' ' + size + 'px ' + st.fontFamily;
+        return ctx.measureText(txt || '0').width;
+      };
+      const freeA = amt.clientWidth - parseFloat(ca.paddingLeft) - parseFloat(ca.paddingRight);
+      const wrap = out.closest('.currency-amount-combo');
+      const pill = wrap ? wrap.querySelector('select') : null;
+      const ws = wrap ? getComputedStyle(wrap) : co;
+      const wrapW = wrap ? wrap.clientWidth : out.clientWidth;
+      const freeO = wrapW - parseFloat(ws.paddingLeft) - parseFloat(ws.paddingRight)
+                    - (pill ? pill.getBoundingClientRect().width : 0) - 4;
+      let size = base;
+      const needA = measure(amt.value, ca, base);
+      const needO = measure(out.textContent, co, base);
+      if (freeA > 0 && needA > freeA) size = Math.min(size, base * freeA / needA);
+      if (freeO > 0 && needO > freeO) size = Math.min(size, base * freeO / needO);
+      size = Math.max(9, Math.min(base, Math.round(size * 10) / 10));
+      if (size < base) {
+        amt.style.setProperty('font-size', size + 'px', 'important');
+        out.style.setProperty('font-size', size + 'px', 'important');
+      }
     }
 
 
@@ -8013,7 +8854,11 @@ select[aria-label*="垫付"],
       const previousRaw = localStorage.getItem(STORAGE_KEY);
       const demo = createDemoState();
       const fallbackCurr = obj.activeCurrency || obj.monthlyCurrency || 'CAD';
-      const tripsList = Array.isArray(obj.trips) ? obj.trips : [];
+      const legacyTravelColor = ['blue', 'green', 'yellow', 'pink', 'purple'].includes(obj.travelThemeColor) ? obj.travelThemeColor : 'yellow';
+      const tripsList = (Array.isArray(obj.trips) ? obj.trips : []).map(trip => ({
+        ...trip,
+        themeColor: ['blue', 'green', 'yellow', 'pink', 'purple'].includes(trip.themeColor) ? trip.themeColor : legacyTravelColor
+      }));
       const activeTrip = tripsList.find(t => t.id === obj.activeTripId) || tripsList[0] || null;
       const overridden = !!obj.travelCurrencyOverridden;
       const resolvedTravelCurr = overridden
@@ -8063,7 +8908,7 @@ select[aria-label*="垫付"],
       appState = importedState;
       applyAppIcon(appState.appIcon);
       applyPageTheme(appState.monthlyThemeColor || 'blue', 'monthly');
-      applyPageTheme(appState.travelThemeColor || 'yellow', 'travel');
+      applyPageTheme(getTripThemeColor(getCurrentTrip()), 'travel');
       renderTopCurrencyDropdown();
       updateRecentlyDeletedBadge();
       switchTab(appState.activeTab);
@@ -8267,6 +9112,11 @@ select[aria-label*="垫付"],
         showToast('已恢复默认参考汇率');
       });
       document.getElementById('fxCalcAmount').addEventListener('input', recalcFxConverter);
+      let fxTypeFitTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(fxTypeFitTimer);
+        fxTypeFitTimer = setTimeout(fitFxCalcType, 120);
+      });
       document.getElementById('fxCalcFrom').addEventListener('change', recalcFxConverter);
       document.getElementById('fxCalcTo').addEventListener('change', recalcFxConverter);
 
@@ -8540,6 +9390,8 @@ select[aria-label*="垫付"],
         document.getElementById('monthlyNoteInput').value = '';
         document.getElementById('monthlyPayerInput').value = '';
         document.getElementById('monthlySplitInput').value = '';
+        resizeMonthlyPeopleField(document.getElementById('monthlyPayerInput'));
+        resizeMonthlyPeopleField(document.getElementById('monthlySplitInput'));
         document.getElementById('monthlyTimeInput').value = getCurrentTimeHHMM();
         renderMonthlyDashboard();
         showToast('已保存日常消费');
@@ -8748,6 +9600,7 @@ select[aria-label*="垫付"],
           endDate: endDate < startDate ? startDate : endDate,
           localCurrency,
           rateToCAD,
+          themeColor: 'yellow',
           members: members.length ? members : ['我'],
           expenses: []
         };
@@ -9095,14 +9948,6 @@ select[aria-label*="垫付"],
         showToast('已保存修改并同步账本');
       });
 
-      document.querySelectorAll('.pick-icon-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyAppIcon(btn.getAttribute('data-pick-icon'));
-          saveAppState();
-          showToast('已更新账本图标');
-        });
-      });
-
       document.getElementById('downloadJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -9221,7 +10066,7 @@ select[aria-label*="垫付"],
     function initApp() {
       applyAppIcon(appState.appIcon);
       applyPageTheme(appState.monthlyThemeColor || 'blue', 'monthly');
-      applyPageTheme(appState.travelThemeColor || 'yellow', 'travel');
+      applyPageTheme(getTripThemeColor(getCurrentTrip()), 'travel');
       renderTopCurrencyDropdown();
       updateRecentlyDeletedBadge();
 
@@ -9239,6 +10084,7 @@ select[aria-label*="垫付"],
         document.getElementById('travelLocalCurrencyInput').value = tCurr;
       }
 
+      bindTimeInputFormatting();
       bindEvents();
       switchTab(appState.activeTab || 'MONTHLY');
       showDemoNoticeOnce();
@@ -9246,5 +10092,29 @@ select[aria-label*="垫付"],
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+
+
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+  
 </body>
 </html>
